@@ -39,6 +39,7 @@
 - Added a terminal history command with local-time bucket summaries for day, week, month and year.
 
 ### Fixed
+- Give `outpost health` actionable diagnostics when its endpoint is missing, disabled or cannot read SQLite.
 - Show the bucket duration beside the dashboard count of empty history intervals.
 - Show the latest measurement age and count missing history buckets in the dashboard footer.
 - Align daily chart labels with full clock hours and show the sensor name with a "Czujnik:" label.
