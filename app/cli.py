@@ -9,6 +9,7 @@ import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
@@ -400,6 +401,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             ):
                 print(f"API: ERROR · {health_url}", file=sys.stderr)
                 return 1
+        except HTTPError as exc:
+            if exc.code == 404:
+                detail = (
+                    "health endpoint not found or disabled; check --config, "
+                    "restart the API service, and verify api.internal_enabled"
+                )
+            elif exc.code == 503:
+                detail = "API cannot read its SQLite database"
+            else:
+                detail = f"HTTP {exc.code} {exc.reason}"
+            print(f"API: ERROR · {detail}", file=sys.stderr)
+            return 1
         except (ConfigError, OSError, ValueError, KeyError, TypeError) as exc:
             if isinstance(exc, ConfigError):
                 print(str(exc), file=sys.stderr)
