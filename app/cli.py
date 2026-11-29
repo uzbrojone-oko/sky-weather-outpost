@@ -63,6 +63,16 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     status_parser.add_argument("--config")
 
+    health_parser = commands.add_parser(
+        "health", help="Check the Outpost API health endpoint"
+    )
+    health_source = health_parser.add_mutually_exclusive_group()
+    health_source.add_argument("--config")
+    health_source.add_argument(
+        "--url",
+        help="Full internal health endpoint URL (overrides config host and port)",
+    )
+
     rtl433_parser = commands.add_parser("rtl433", help="RTL-433 commands")
     rtl433_commands = rtl433_parser.add_subparsers(
         dest="rtl433_command", required=True
@@ -365,6 +375,40 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         print("\n".join(report.lines))
         return report.exit_code
+
+    if args.command == "health":
+        try:
+            if args.url:
+                health_url = args.url
+            else:
+                config = load_config(resolve_config_path(args.config))
+                host = config.api.host
+                if host in {"0.0.0.0", "::"}:
+                    host = "127.0.0.1"
+                if ":" in host and not host.startswith("["):
+                    host = f"[{host}]"
+                health_url = (
+                    f"http://{host}:{config.api.port}/api/v1/internal/health"
+                )
+
+            with urlopen(health_url, timeout=3) as response:
+                payload = json.load(response)
+            if (
+                response.status != 200
+                or not isinstance(payload, dict)
+                or payload.get("status") != "ok"
+            ):
+                print(f"API: ERROR · {health_url}", file=sys.stderr)
+                return 1
+        except (ConfigError, OSError, ValueError, KeyError, TypeError) as exc:
+            if isinstance(exc, ConfigError):
+                print(str(exc), file=sys.stderr)
+                return 2
+            print(f"API: ERROR · {exc}", file=sys.stderr)
+            return 1
+
+        print(f"API: OK · {health_url}")
+        return 0
 
     if args.command == "config" and args.config_command == "validate":
         try:

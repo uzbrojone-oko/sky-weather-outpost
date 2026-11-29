@@ -139,7 +139,7 @@ def test_non_numeric_value_is_rejected():
 
 def test_naive_received_at_is_rejected():
     with pytest.raises(ValueError, match="timezone-aware"):
-        normalize({"model": "X", "id": 1}, TIMEZONE, datetime(2026, 9, 24, 19, 0, 0))  # noqa: DTZ001
+        normalize({"model": "X", "id": 1}, TIMEZONE, datetime(2026, 9, 24, 19, 0, 0))
 
 
 def test_unknown_timezone_is_rejected():

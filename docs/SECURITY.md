@@ -3,7 +3,7 @@
 ## Principles
 
 - Public API is read-only and limited.
-- Internal/admin API requires token.
+- Internal/admin API requires token; the minimal health probe is an exception.
 - Ingest API requires token.
 - Per-node ingest tokens should be supported later.
 - Config and secrets are separated.
@@ -31,6 +31,11 @@ Internal/admin endpoints:
 /api/v1/internal/devices
 /api/v1/internal/raw-events
 ```
+
+`/api/v1/internal/health` is a minimal unauthenticated probe: it returns only
+`{"status":"ok"}` or `{"status":"error"}` and is disabled by
+`api.internal_enabled: false`. Keep the API on a trusted network and do not
+expose it directly to the internet.
 
 Ingest endpoints:
 

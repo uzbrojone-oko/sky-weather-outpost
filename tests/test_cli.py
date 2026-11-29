@@ -1,8 +1,85 @@
 import csv
 import io
+import threading
 from pathlib import Path
 
+from app.api.server import create_api_server
 from app.cli import main
+from app.config.loader import load_config
+
+
+def test_health_command_checks_explicit_api_url(tmp_path: Path, capsys):
+    config = load_config(Path("config/examples/city-lab.yaml"))
+    config = config.model_copy(
+        update={
+            "storage": config.storage.model_copy(
+                update={"sqlite_path": str(tmp_path / "health.sqlite")}
+            )
+        }
+    )
+    server = create_api_server(config, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    url = f"http://127.0.0.1:{server.server_port}/api/v1/internal/health"
+
+    try:
+        exit_code = main(["health", "--url", url])
+        captured = capsys.readouterr()
+        assert exit_code == 0
+        assert captured.out == f"API: OK · {url}\n"
+        assert captured.err == ""
+
+        exit_code = main(["health", "--url", url + "-missing"])
+        captured = capsys.readouterr()
+        assert exit_code == 1
+        assert captured.out == ""
+        assert "API: ERROR" in captured.err
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_health_command_uses_config_and_loopback_for_wildcard_bind(
+    tmp_path: Path,
+    monkeypatch,
+    capsys,
+):
+    config = load_config(Path("config/examples/city-lab.yaml"))
+    config = config.model_copy(
+        update={
+            "storage": config.storage.model_copy(
+                update={"sqlite_path": str(tmp_path / "health.sqlite")}
+            )
+        }
+    )
+    server = create_api_server(config, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    config = config.model_copy(
+        update={
+            "api": config.api.model_copy(
+                update={"host": "0.0.0.0", "port": server.server_port}
+            )
+        }
+    )
+    monkeypatch.setattr("app.cli.load_config", lambda _path: config)
+
+    try:
+        exit_code = main(
+            ["health", "--config", "config/examples/city-lab.yaml"]
+        )
+        captured = capsys.readouterr()
+        expected_url = (
+            f"http://127.0.0.1:{server.server_port}/api/v1/internal/health"
+        )
+        assert exit_code == 0
+        assert captured.out == f"API: OK · {expected_url}\n"
+        assert captured.err == ""
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
 
 
 def test_config_validate_prints_site_and_node(capsys):
