@@ -127,7 +127,7 @@ Use API versioning from the beginning:
 /api/v1/ingest/*
 ```
 
-Public API is read-only and safe to share. Internal API requires auth and may expose debug/system data.
+Public API is read-only and safe to share. Internal API requires auth and may expose debug/system data. The minimal `/api/v1/internal/health` probe is an unauthenticated exception and should remain on a trusted network.
 
 Initial v0.1 endpoints:
 

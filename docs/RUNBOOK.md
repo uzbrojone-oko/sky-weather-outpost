@@ -51,6 +51,18 @@ Open the weather dashboard locally at `http://127.0.0.1:8000/` or from another d
 
 ## Check API
 
+Check that the API can read its SQLite schema:
+
+```bash
+outpost health --config "$HOME/.config/sky-weather-outpost/live.yaml"
+```
+
+The command reads the API host and port from config and uses loopback when the
+API is bound to a wildcard address. To check a specific host or port, pass the
+full health endpoint URL with `--url`. A healthy API prints `API: OK`; a
+failed check exits with status 1. The endpoint is controlled by
+`api.internal_enabled` and returns only a minimal status response.
+
 The current public readings endpoint is available locally and to clients on the LAN:
 
 ```bash

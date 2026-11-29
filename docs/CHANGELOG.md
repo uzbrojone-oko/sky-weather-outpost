@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Add an internal API health endpoint and `outpost health` CLI check for API and SQLite availability.
 - Add a read-only `outpost status` command for database, sensor freshness, battery and backup status.
 - Add a verified SQLite restore command that restores to a new file and refuses to overwrite existing data.
 - Query weather history over a custom ISO-8601 time range with selectable aggregation buckets.

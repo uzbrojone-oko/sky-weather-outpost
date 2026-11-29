@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -39,6 +40,23 @@ def create_api_server(
 
         def do_GET(self) -> None:
             request = urlsplit(self.path)
+            if request.path == "/api/v1/internal/health":
+                if not config.api.internal_enabled:
+                    self._send_json(404, {"error": "not_found"})
+                    return
+
+                database_uri = f"{database_path.resolve().as_uri()}?mode=ro"
+                try:
+                    with sqlite3.connect(database_uri, uri=True) as connection:
+                        connection.execute(
+                            "SELECT 1 FROM schema_migrations LIMIT 1"
+                        ).fetchone()
+                except sqlite3.Error:
+                    self._send_json(503, {"status": "error"})
+                else:
+                    self._send_json(200, {"status": "ok"})
+                return
+
             if request.path not in {
                 "/",
                 "/dashboard",

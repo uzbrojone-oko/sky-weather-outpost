@@ -107,6 +107,81 @@ def test_public_current_returns_empty_devices_before_first_ingest(
     assert payload["devices"] == []
 
 
+def test_internal_health_checks_database_even_when_public_api_is_disabled(
+    tmp_path: Path,
+):
+    from urllib.error import HTTPError
+
+    config = load_config(Path("config/examples/city-lab.yaml"))
+    database_path = tmp_path / "health.sqlite"
+    config = config.model_copy(
+        update={
+            "storage": config.storage.model_copy(
+                update={"sqlite_path": str(database_path)}
+            ),
+            "api": config.api.model_copy(update={"public_enabled": False}),
+        }
+    )
+
+    server = create_api_server(config, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    health_url = (
+        f"http://127.0.0.1:{server.server_port}/api/v1/internal/health"
+    )
+
+    try:
+        with urlopen(health_url, timeout=2) as response:
+            assert response.status == 200
+            assert json.load(response) == {"status": "ok"}
+
+        database_path.unlink()
+        try:
+            urlopen(health_url, timeout=2)
+        except HTTPError as exc:
+            assert exc.code == 503
+            assert json.load(exc) == {"status": "error"}
+        else:
+            raise AssertionError("health endpoint should fail without its database")
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_internal_health_is_disabled_by_config(tmp_path: Path):
+    from urllib.error import HTTPError
+
+    config = load_config(Path("config/examples/city-lab.yaml"))
+    config = config.model_copy(
+        update={
+            "storage": config.storage.model_copy(
+                update={"sqlite_path": str(tmp_path / "health.sqlite")}
+            ),
+            "api": config.api.model_copy(update={"internal_enabled": False}),
+        }
+    )
+
+    server = create_api_server(config, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        try:
+            urlopen(
+                f"http://127.0.0.1:{server.server_port}/api/v1/internal/health",
+                timeout=2,
+            )
+        except HTTPError as exc:
+            assert exc.code == 404
+        else:
+            raise AssertionError("disabled internal endpoint should return 404")
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
 def test_public_history_returns_aggregated_weather_buckets(tmp_path: Path):
     from app.normalizers.rtl433 import MeasurementDraft, NormalizedFrame
 
