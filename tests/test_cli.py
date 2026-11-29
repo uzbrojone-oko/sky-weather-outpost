@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 8123)
-Total output lines: 1080
-
 import csv
 import io
 import threading
@@ -546,7 +543,24 @@ def test_weather_history_reports_empty_range(monkeypatch, capsys):
     config = load_config(Path("config/examples/city-lab.yaml"))
     monkeypatch.setattr(cli, "load_config", lambda _path: config)
     monkeypatch.setattr(cli, "initialize_database", lambda _path: None)
-    mon…123 tokens truncated…/examples/city-lab.yaml"))
+    monkeypatch.setattr(
+        cli,
+        "get_reading_history",
+        lambda *_args, **_kwargs: [],
+    )
+
+    exit_code = cli.main(["weather", "history"])
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "Brak zapisanych pomiarów w wybranym zakresie." in captured.out
+    assert captured.err == ""
+
+def test_weather_history_exports_csv(monkeypatch, capsys):
+    from app import cli
+    from app.config.loader import load_config
+
+    config = load_config(Path("config/examples/city-lab.yaml"))
     point = {
         "at": "2026-11-25T12:00:00+00:00",
         "measurements": {
