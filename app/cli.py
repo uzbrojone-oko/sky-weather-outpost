@@ -11,9 +11,9 @@ import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.error import HTTPError, HTTPRedirectHandler
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import Request, build_opener, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from zoneinfo import ZoneInfo
 
 from app.api.server import create_api_server
