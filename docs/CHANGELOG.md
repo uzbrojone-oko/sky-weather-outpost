@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Add a dashboard light/dark theme toggle with system preference and remembered selection.
 - Calculate dew point from normalized temperature and relative humidity for the current-weather API, CLI and dashboard.
 - Add `outpost doctor` checks for configuration, local status, API health and RTL-433 runtime requirements.
 - Allow `outpost status` to fetch the authenticated internal status endpoint using a private token file or environment variable.
