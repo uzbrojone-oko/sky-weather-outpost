@@ -63,6 +63,12 @@ def _build_parser() -> argparse.ArgumentParser:
         "status", help="Show local database, sensor and backup status"
     )
     status_parser.add_argument("--config")
+    status_parser.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format (default: text)",
+    )
 
     health_parser = commands.add_parser(
         "health", help="Check the Outpost API health endpoint"
@@ -374,7 +380,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(str(exc), file=sys.stderr)
             return 2
 
-        print("\n".join(report.lines))
+        if args.format == "json":
+            print(json.dumps(report.as_dict(), ensure_ascii=False, indent=2))
+        else:
+            print("\n".join(report.lines))
         return report.exit_code
 
     if args.command == "health":

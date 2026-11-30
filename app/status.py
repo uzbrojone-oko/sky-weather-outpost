@@ -14,9 +14,36 @@ SENSOR_STALE_AFTER_SECONDS = 15 * 60
 
 
 @dataclass(frozen=True)
+class StatusCheck:
+    component: str
+    status: str
+    message: str
+    details: dict[str, object]
+
+
+@dataclass(frozen=True)
 class StatusReport:
     lines: tuple[str, ...]
     exit_code: int
+    location: str
+    node: str
+    checks: tuple[StatusCheck, ...]
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "status": "ok" if self.exit_code == 0 else "warning",
+            "location": self.location,
+            "node": self.node,
+            "checks": [
+                {
+                    "component": check.component,
+                    "status": check.status,
+                    "message": check.message,
+                    **check.details,
+                }
+                for check in self.checks
+            ],
+        }
 
 
 def build_status_report(
@@ -34,18 +61,33 @@ def build_status_report(
         f"Lokalizacja: {config.site.name}",
         f"Węzeł: {config.node.name or config.node.id}",
     ]
+    checks: list[StatusCheck] = []
     has_warning = False
     database_path = Path(config.storage.sqlite_path)
 
     try:
         schema_version = _check_database(database_path)
     except (OSError, sqlite3.Error, ValueError) as exc:
-        lines.append(f"Baza: BŁĄD · {exc}")
+        message = f"Baza: BŁĄD · {exc}"
+        lines.append(message)
+        checks.append(StatusCheck("database", "error", message, {}))
         has_warning = True
     else:
-        lines.append(
+        message = (
             "Baza: OK · integralność OK · "
             f"migracja {schema_version}/{CURRENT_SCHEMA_VERSION}"
+        )
+        lines.append(message)
+        checks.append(
+            StatusCheck(
+                "database",
+                "ok",
+                message,
+                {
+                    "schema_version": schema_version,
+                    "expected_schema_version": CURRENT_SCHEMA_VERSION,
+                },
+            )
         )
         for device in config.devices:
             if device.type != "weather_sensor":
@@ -53,12 +95,30 @@ def build_status_report(
             try:
                 reading = get_latest_reading(database_path, device.key)
             except (OSError, sqlite3.Error) as exc:
-                lines.append(f"Czujnik {device.name}: BŁĄD · {exc}")
+                message = f"Czujnik {device.name}: BŁĄD · {exc}"
+                lines.append(message)
+                checks.append(
+                    StatusCheck(
+                        "sensor",
+                        "error",
+                        message,
+                        {"device_key": device.key, "device_name": device.name},
+                    )
+                )
                 has_warning = True
                 continue
 
             if reading is None:
-                lines.append(f"Czujnik {device.name}: BRAK POMIARÓW")
+                message = f"Czujnik {device.name}: BRAK POMIARÓW"
+                lines.append(message)
+                checks.append(
+                    StatusCheck(
+                        "sensor",
+                        "missing",
+                        message,
+                        {"device_key": device.key, "device_name": device.name},
+                    )
+                )
                 has_warning = True
                 continue
 
@@ -74,27 +134,51 @@ def build_status_report(
             battery = reading["measurements"].get("battery_ok")
             if battery is None:
                 battery_text = "bateria nieznana"
+                battery_ok = None
             elif float(battery["value"]) >= 1:
                 battery_text = "bateria OK"
+                battery_ok = True
             else:
                 battery_text = "niska bateria"
+                battery_ok = False
                 has_warning = True
 
             local_time = received_at.astimezone(ZoneInfo(config.site.timezone))
-            lines.append(
+            message = (
                 f"Czujnik {device.name}: {freshness} · sygnał "
                 f"{local_time:%d.%m %H:%M} ({_format_age(age_seconds)}) · "
                 f"{battery_text}"
+            )
+            lines.append(message)
+            check_status = "warning" if freshness != "OK" or battery_ok is False else "ok"
+            checks.append(
+                StatusCheck(
+                    "sensor",
+                    check_status,
+                    message,
+                    {
+                        "device_key": device.key,
+                        "device_name": device.name,
+                        "freshness": "stale" if freshness != "OK" else "fresh",
+                        "received_at": received_at.isoformat(),
+                        "age_seconds": age_seconds,
+                        "battery_ok": battery_ok,
+                    },
+                )
             )
 
     try:
         backup = _latest_backup(database_path)
     except OSError as exc:
-        lines.append(f"Backup: BŁĄD · {exc}")
+        message = f"Backup: BŁĄD · {exc}"
+        lines.append(message)
+        checks.append(StatusCheck("backup", "error", message, {}))
         has_warning = True
     else:
         if backup is None:
-            lines.append("Backup: BRAK")
+            message = "Backup: BRAK"
+            lines.append(message)
+            checks.append(StatusCheck("backup", "missing", message, {}))
             has_warning = True
         else:
             backup_path, modified_at = backup
@@ -110,13 +194,34 @@ def build_status_report(
             local_backup_time = datetime.fromtimestamp(
                 modified_at, ZoneInfo(config.site.timezone)
             )
-            lines.append(
+            message = (
                 f"Backup: {backup_path.name} · "
                 f"{local_backup_time:%d.%m.%Y %H:%M} "
                 f"({_format_age(backup_age)})"
             )
+            lines.append(message)
+            checks.append(
+                StatusCheck(
+                    "backup",
+                    "ok",
+                    message,
+                    {
+                        "file": backup_path.name,
+                        "modified_at": datetime.fromtimestamp(
+                            modified_at, UTC
+                        ).isoformat(),
+                        "age_seconds": backup_age,
+                    },
+                )
+            )
 
-    return StatusReport(tuple(lines), 1 if has_warning else 0)
+    return StatusReport(
+        tuple(lines),
+        1 if has_warning else 0,
+        config.site.name,
+        config.node.name or config.node.id,
+        tuple(checks),
+    )
 
 
 def _check_database(database_path: Path) -> int:
