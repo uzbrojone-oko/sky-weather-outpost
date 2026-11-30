@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Allow `outpost status` to fetch the authenticated internal status endpoint using a private token file or environment variable.
 - Add a Bearer-protected internal status endpoint backed by the shared status report.
 - Report whether the API and RTL-433 ingestion systemd services are active in `outpost status`.
 - Check free space on the database filesystem in `outpost status`, with a configurable minimum.

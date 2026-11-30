@@ -3,14 +3,17 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import ipaddress
 import json
+import os
 import sqlite3
 import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.error import HTTPError, HTTPRedirectHandler
+from urllib.parse import urlsplit
+from urllib.request import Request, build_opener, urlopen
 from zoneinfo import ZoneInfo
 
 from app.api.server import create_api_server
@@ -29,6 +32,125 @@ from app.storage.repository import (
     get_reading_history,
     store_frame,
 )
+
+
+def _is_secure_status_url(url: str) -> bool:
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return False
+    if not parsed.hostname or parsed.username or parsed.password:
+        return False
+    if parsed.query or parsed.fragment:
+        return False
+    if parsed.scheme == "https":
+        return True
+    if parsed.scheme != "http":
+        return False
+    host = parsed.hostname.lower()
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _load_status_token(token_file: str | None) -> str:
+    token = os.environ.get("OUTPOST_INTERNAL_TOKEN", "").strip()
+    if token:
+        return token
+
+    path = (
+        Path(token_file).expanduser()
+        if token_file
+        else Path.home() / ".config" / "sky-weather-outpost" / "internal-token"
+    )
+    try:
+        token = path.read_text(encoding="utf-8").strip()
+        mode = path.stat().st_mode
+    except OSError as exc:
+        raise ValueError(
+            "Set OUTPOST_INTERNAL_TOKEN or create a private token file at "
+            f"{path}"
+        ) from exc
+
+    if os.name == "posix" and mode & 0o077:
+        raise ValueError(f"Token file permissions must be 600 or stricter: {path}")
+    if not token:
+        raise ValueError(f"Token file is empty: {path}")
+    return token
+
+
+def _remote_status(url: str, output_format: str, token_file: str | None) -> int:
+    if not _is_secure_status_url(url):
+        print(
+            "API: ERROR · status URLs must use HTTPS, except for localhost",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        token = _load_status_token(token_file)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+    request = Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+        },
+    )
+    try:
+        opener = build_opener(_NoRedirect)
+        with opener.open(request, timeout=5) as response:
+            payload = json.load(response)
+    except HTTPError as exc:
+        if exc.code == 401:
+            detail = "internal status token is missing or invalid"
+        elif exc.code == 404:
+            detail = "internal status endpoint not found or disabled"
+        elif exc.code == 503:
+            detail = "API internal status authentication is not configured"
+        else:
+            detail = f"HTTP {exc.code} {exc.reason}"
+        print(f"API: ERROR · {detail}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"API: ERROR · {exc}", file=sys.stderr)
+        return 1
+
+    if (
+        not isinstance(payload, dict)
+        or payload.get("status") not in {"ok", "warning"}
+        or not isinstance(payload.get("checks"), list)
+    ):
+        print("API: ERROR · invalid status response", file=sys.stderr)
+        return 1
+
+    if output_format == "json":
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        lines = [
+            "Sky Weather Outpost — status",
+            f"Lokalizacja: {payload.get('location', '—')}",
+            f"Węzeł: {payload.get('node', '—')}",
+        ]
+        lines.extend(
+            str(check["message"])
+            for check in payload["checks"]
+            if isinstance(check, dict) and isinstance(check.get("message"), str)
+        )
+        print("\n".join(lines))
+
+    return 0 if payload["status"] == "ok" else 1
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
+        return None
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -60,9 +182,17 @@ def _build_parser() -> argparse.ArgumentParser:
     restore_parser.add_argument("--output", required=True, help="New database path")
 
     status_parser = commands.add_parser(
-        "status", help="Show local Outpost database, sensor, disk and service status"
+        "status", help="Show local or remote Outpost status"
     )
     status_parser.add_argument("--config")
+    status_parser.add_argument(
+        "--url",
+        help="Authenticated internal status endpoint URL (HTTPS or localhost)",
+    )
+    status_parser.add_argument(
+        "--token-file",
+        help="Token file (default: ~/.config/sky-weather-outpost/internal-token)",
+    )
     status_parser.add_argument(
         "--format",
         choices=("text", "json"),
@@ -373,6 +503,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "status":
+        if args.url:
+            return _remote_status(args.url, args.format, args.token_file)
+
         try:
             config = load_config(resolve_config_path(args.config))
             report = build_status_report(config)
