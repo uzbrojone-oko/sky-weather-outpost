@@ -7,6 +7,7 @@ DASHBOARD_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Sky Weather Outpost</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231f654e'/%3E%3Cpath d='M4 16.5c2.5-5 5-5 7.5 0s5 5 8.5-2M5 9.5c2-3 4-3 6 0s4 3 7 0' fill='none' stroke='%23d8f1e4' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>
 (() => {
   let savedTheme = null;
