@@ -75,6 +75,8 @@ def test_public_current_returns_latest_configured_reading(tmp_path: Path):
     assert latest_device["measured_at"] == frames[-1].measured_at.isoformat()
     assert latest_device["measurements"]["temperature"]["unit"] == "C"
     assert latest_device["measurements"]["humidity"]["unit"] == "%"
+    assert latest_device["derived"]["dew_point"]["unit"] == "C"
+    assert latest_device["derived"]["dew_point"]["value"] == 6.4
 
 
 def test_public_current_returns_empty_devices_before_first_ingest(
@@ -368,6 +370,8 @@ def test_dashboard_is_served_from_api_root(tmp_path: Path):
             assert response.status == 200
             assert response.headers.get_content_type() == "text/html"
             assert "Historia pogody" in html
+            assert "Punkt rosy" in html
+            assert "dew_point" in html
             assert 'data-period="year"' in html
             assert "/api/v1/public/history?period=" in html
             assert '"Czujnik: " + device.name' in html

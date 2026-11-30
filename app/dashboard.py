@@ -24,11 +24,11 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .periods button{border:0;border-radius:9px;padding:9px 14px;color:#66756d;background:transparent;cursor:pointer;font-size:13px;font-weight:650;transition:.15s}
 .periods button:hover{color:#183d30}.periods button[aria-pressed=true]{background:#fff;color:#205b47;box-shadow:0 2px 7px #183d3018}
 .notice{display:none;margin:0 0 18px;padding:12px 15px;border-radius:12px;background:#fff3e9;color:#87552e;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
 .card,.panel{background:var(--panel);border:1px solid #e6ece6;border-radius:18px;box-shadow:var(--shadow)}
 .card{padding:20px 22px;min-height:126px;position:relative;overflow:hidden}
 .card:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-33px;top:-34px;background:var(--green-soft)}
-.card.humidity:after{background:#eaf0f7}
+.card.humidity:after{background:#eaf0f7}.card.dewpoint:after{background:#f0eee6}
 .card-label{position:relative;z-index:1;color:#65756d;font-size:13px;font-weight:630}
 .card-value{position:relative;z-index:1;margin-top:11px;font-size:34px;font-weight:730;letter-spacing:-.05em}
 .card-value small{font-size:18px;letter-spacing:0;font-weight:600;color:#53645b;margin-left:3px}
@@ -45,7 +45,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .dot{fill:#fff;stroke:var(--green);stroke-width:2}.dot:focus-visible{stroke-width:3.5;outline:none}.chart-tooltip{position:absolute;z-index:3;max-width:min(260px,calc(100% - 16px));padding:8px 10px;border:1px solid #dfe8e1;border-radius:9px;background:#fff;box-shadow:0 8px 24px #173b2820;color:#38564a;font-size:12px;line-height:1.5;pointer-events:none;white-space:normal}.chart-tooltip strong{display:block;color:#14231f;font-size:12px}.empty{height:100%;display:grid;place-items:center;color:#96a29b;font-size:14px}
 .footer{display:flex;justify-content:space-between;gap:12px;color:#8a9790;font-size:12px;padding:10px 3px}
 .footer strong{color:#65756d;font-weight:600}.data-status{color:#65756d}.battery-ok{color:#26785f}.battery-low{color:#a33b32}.battery-unknown{color:#89968f}
-@media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
+@media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
 </head>
@@ -86,6 +86,11 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       <div class="card-label">Wilgotność</div>
       <div class="card-value" id="humidityNow">—<small>%</small></div>
       <div class="card-foot" id="humidityAt">Oczekiwanie na dane</div>
+    </article>
+    <article class="card dewpoint">
+      <div class="card-label">Punkt rosy</div>
+      <div class="card-value" id="dewPointNow">—<small>°C</small></div>
+      <div class="card-foot" id="dewPointAt">Wyliczany z temperatury i wilgotności</div>
     </article>
   </section>
 
@@ -154,8 +159,10 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     if (!configuredDevice) {
       $("temperatureNow").innerHTML = "—<small>°C</small>";
       $("humidityNow").innerHTML = "—<small>%</small>";
+      $("dewPointNow").innerHTML = "—<small>°C</small>";
       $("temperatureAt").textContent = "Brak odebranego odczytu";
       $("humidityAt").textContent = "Brak odebranego odczytu";
+      $("dewPointAt").textContent = "Brak danych do obliczenia";
       $("sensorLabel").textContent = "Brak skonfigurowanego czujnika";
       setBatteryStatus(null);
       return;
@@ -163,8 +170,10 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     if (!device) {
       $("temperatureNow").innerHTML = "—<small>°C</small>";
       $("humidityNow").innerHTML = "—<small>%</small>";
+      $("dewPointNow").innerHTML = "—<small>°C</small>";
       $("temperatureAt").textContent = "Brak odebranego odczytu";
       $("humidityAt").textContent = "Brak odebranego odczytu";
+      $("dewPointAt").textContent = "Brak danych do obliczenia";
       $("sensorLabel").textContent = "Czujnik: " + configuredDevice.name;
       setBatteryStatus(null);
       return;
@@ -176,6 +185,13 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     const humidity = measurements.humidity;
     $("temperatureNow").innerHTML = temperature ? number(temperature.value) + "<small>°C</small>" : "—";
     $("humidityNow").innerHTML = humidity ? number(humidity.value) + "<small>%</small>" : "—";
+    const dewPoint = device.derived && device.derived.dew_point;
+    $("dewPointNow").innerHTML = dewPoint
+      ? number(dewPoint.value) + "<small>°C</small>"
+      : "—<small>°C</small>";
+    $("dewPointAt").textContent = dewPoint
+      ? "Wyliczany z temperatury i wilgotności"
+      : "Brak danych do obliczenia";
     $("temperatureAt").textContent = "Pomiar: " + when;
     $("humidityAt").textContent = "Pomiar: " + when;
     $("sensorLabel").textContent = "Czujnik: " + device.name;

@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 from app.api.server import create_api_server
 from app.config.loader import ConfigError, load_config, resolve_config_path
+from app.derived import dew_point_from_measurements
 from app.doctor import build_doctor_report
 from app.history import HISTORY_PERIODS, history_window
 from app.ingest.replay import replay_jsonl
@@ -331,6 +332,10 @@ def _format_current_weather(
             lines.append(
                 f"Wilgotność: {_format_number(humidity['value'], compact=True)}%"
             )
+
+        dew_point = dew_point_from_measurements(measurements)
+        if dew_point is not None:
+            lines.append(f"Punkt rosy: {_format_number(dew_point)} °C")
 
         battery = measurements.get("battery_ok")
         if battery is not None:

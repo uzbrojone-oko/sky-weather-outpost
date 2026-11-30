@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from app.config.models import OutpostConfig
+from app.derived import dew_point_from_measurements
 from app.dashboard import DASHBOARD_HTML
 from app.history import HISTORY_PERIODS, history_window
 from app.status import build_status_report
@@ -176,6 +177,14 @@ def create_api_server(
                 if reading is None:
                     continue
 
+                dew_point = dew_point_from_measurements(reading["measurements"])
+                derived = {}
+                if dew_point is not None:
+                    derived["dew_point"] = {
+                        "value": round(dew_point, 1),
+                        "unit": "C",
+                    }
+
                 devices.append({
                     "key": device.key,
                     "name": device.name,
@@ -183,6 +192,7 @@ def create_api_server(
                     "measured_at": reading["measured_at"],
                     "received_at": reading["received_at"],
                     "measurements": reading["measurements"],
+                    "derived": derived,
                 })
 
             self._send_json(200, {
