@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Add `outpost doctor` checks for configuration, local status, API health and RTL-433 runtime requirements.
 - Allow `outpost status` to fetch the authenticated internal status endpoint using a private token file or environment variable.
 - Add a Bearer-protected internal status endpoint backed by the shared status report.
 - Report whether the API and RTL-433 ingestion systemd services are active in `outpost status`.

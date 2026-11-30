@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 from app.api.server import create_api_server
 from app.config.loader import ConfigError, load_config, resolve_config_path
+from app.doctor import build_doctor_report
 from app.history import HISTORY_PERIODS, history_window
 from app.ingest.replay import replay_jsonl
 from app.ingest.rtl433 import Rtl433FrameProcessor
@@ -194,6 +195,17 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Token file (default: ~/.config/sky-weather-outpost/internal-token)",
     )
     status_parser.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format (default: text)",
+    )
+
+    doctor_parser = commands.add_parser(
+        "doctor", help="Run local Outpost diagnostics with actionable results"
+    )
+    doctor_parser.add_argument("--config")
+    doctor_parser.add_argument(
         "--format",
         choices=("text", "json"),
         default="text",
@@ -517,6 +529,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(report.as_dict(), ensure_ascii=False, indent=2))
         else:
             print("\n".join(report.lines))
+        return report.exit_code
+
+    if args.command == "doctor":
+        config_path = resolve_config_path(args.config)
+        try:
+            config = load_config(config_path)
+            report = build_doctor_report(config, config_path=config_path)
+        except (ConfigError, OSError, ValueError, sqlite3.Error) as exc:
+            print(f"✗ Konfiguracja lub diagnostyka: {exc}", file=sys.stderr)
+            return 2
+
+        if args.format == "json":
+            print(json.dumps(report.as_dict(), ensure_ascii=False, indent=2))
+        else:
+            print(report.as_text())
         return report.exit_code
 
     if args.command == "health":

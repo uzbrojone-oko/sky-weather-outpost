@@ -87,6 +87,25 @@ outpost status --url http://127.0.0.1:8000/api/v1/internal/status
 The CLI also accepts `OUTPOST_INTERNAL_TOKEN` or `--token-file`. For a remote
 host, use an HTTPS URL; plain HTTP is accepted only for loopback addresses.
 
+## Diagnose the local Outpost
+
+Run the read-only doctor for configuration, database and sensor status, disk
+space, backups, systemd services, API health and the configured RTL-433 input:
+
+```bash
+outpost doctor --config "$HOME/.config/sky-weather-outpost/live.yaml"
+```
+
+Use JSON output for scripts:
+
+```bash
+outpost doctor --format json --config "$HOME/.config/sky-weather-outpost/live.yaml"
+```
+
+The command exits `0` when checks pass, `1` when a diagnostic reports a
+warning or error, and `2` when configuration or report generation fails. It
+does not restart services or probe SDR hardware.
+
 ## Dashboard
 
 Open the weather dashboard locally at `http://127.0.0.1:8000/` or from another device on the LAN at `http://<host-ip>:8000/`. It shows the latest reading and temperature and humidity history for the selected period.
