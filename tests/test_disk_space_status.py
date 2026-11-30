@@ -34,6 +34,7 @@ def test_status_checks_free_space_against_configured_minimum(
         }
     )
     initialize_database(database_path)
+    monkeypatch.setattr("app.status._systemd_is_available", lambda: False)
     backup_path = tmp_path / "backups" / "status.sqlite"
     backup_path.parent.mkdir()
     backup_path.write_bytes(b"backup marker")

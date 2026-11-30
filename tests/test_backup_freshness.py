@@ -32,6 +32,7 @@ def test_status_checks_backup_age_against_configured_limit(
         }
     )
     initialize_database(database_path)
+    monkeypatch.setattr("app.status._systemd_is_available", lambda: False)
 
     backup_path = tmp_path / "backups" / "outpost.sqlite"
     backup_path.parent.mkdir()

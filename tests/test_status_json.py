@@ -31,6 +31,7 @@ def test_status_json_contains_machine_readable_check_results(
         ),
     )
     monkeypatch.setattr(cli, "load_config", lambda _path: config)
+    monkeypatch.setattr("app.status._systemd_is_available", lambda: False)
 
     exit_code = cli.main(["status", "--format", "json"])
 
