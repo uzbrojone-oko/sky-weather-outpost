@@ -37,6 +37,11 @@ Internal/admin endpoints:
 `api.internal_enabled: false`. Keep the API on a trusted network and do not
 expose it directly to the internet.
 
+`/api/v1/internal/status` returns detailed local health information and
+requires `Authorization: Bearer <token>`. Set `OUTPOST_INTERNAL_TOKEN` in the
+API service environment. If no token is configured, the endpoint returns
+`503`; if internal endpoints are disabled, it returns `404`.
+
 Ingest endpoints:
 
 ```text
