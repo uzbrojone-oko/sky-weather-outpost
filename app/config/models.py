@@ -38,6 +38,7 @@ class ModulesConfig(ConfigModel):
 
 class StorageConfig(ConfigModel):
     sqlite_path: str
+    backup_max_age_days: int = Field(default=7, gt=0)
 
 
 class LoggingConfig(ConfigModel):

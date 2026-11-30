@@ -194,16 +194,25 @@ def build_status_report(
             local_backup_time = datetime.fromtimestamp(
                 modified_at, ZoneInfo(config.site.timezone)
             )
+            max_backup_age_seconds = config.storage.backup_max_age_days * 86400
+            backup_is_stale = backup_age > max_backup_age_seconds
+            if backup_is_stale:
+                has_warning = True
+            freshness_note = (
+                f" · NIEAKTUALNY (> {config.storage.backup_max_age_days} dni)"
+                if backup_is_stale
+                else ""
+            )
             message = (
                 f"Backup: {backup_path.name} · "
                 f"{local_backup_time:%d.%m.%Y %H:%M} "
-                f"({_format_age(backup_age)})"
+                f"({_format_age(backup_age)}){freshness_note}"
             )
             lines.append(message)
             checks.append(
                 StatusCheck(
                     "backup",
-                    "ok",
+                    "warning" if backup_is_stale else "ok",
                     message,
                     {
                         "file": backup_path.name,
@@ -211,6 +220,8 @@ def build_status_report(
                             modified_at, UTC
                         ).isoformat(),
                         "age_seconds": backup_age,
+                        "max_age_seconds": max_backup_age_seconds,
+                        "freshness": "stale" if backup_is_stale else "fresh",
                     },
                 )
             )
