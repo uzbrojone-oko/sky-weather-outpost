@@ -372,6 +372,10 @@ def test_dashboard_is_served_from_api_root(tmp_path: Path):
             assert "Historia pogody" in html
             assert "Punkt rosy" in html
             assert "dew_point" in html
+            assert 'id="themeToggle"' in html
+            assert ':root[data-theme="dark"]' in html
+            assert 'prefers-color-scheme: dark' in html
+            assert 'localStorage.setItem("swo-theme", theme)' in html
             assert 'data-period="year"' in html
             assert "/api/v1/public/history?period=" in html
             assert '"Czujnik: " + device.name' in html

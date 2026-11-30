@@ -5,48 +5,175 @@ DASHBOARD_HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>Sky Weather Outpost</title>
+<script>
+(() => {
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem("swo-theme");
+  } catch (_error) {
+    // Use the system preference when browser storage is unavailable.
+  }
+  const validSavedTheme = savedTheme === "dark" || savedTheme === "light";
+  const systemPrefersDark = window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = validSavedTheme
+    ? savedTheme
+    : systemPrefersDark ? "dark" : "light";
+})();
+</script>
 <style>
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#14231f;background:#f3f6f2;font-synthesis:none;text-rendering:optimizeLegibility;--muted:#718079;--line:#e4eae5;--green:#26785f;--green-soft:#e6f2eb;--blue:#5b82a8;--panel:#fff;--shadow:0 12px 36px #173b2810}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 84% 0%,#e4f0e7 0,transparent 33rem),#f3f6f2}
+:root{
+ color-scheme:light;
+ --text:#14231f;
+ --page-bg:#f3f6f2;
+ --page-glow:#e4f0e7;
+ --muted:#718079;
+ --line:#e4eae5;
+ --green:#26785f;
+ --green-soft:#e6f2eb;
+ --blue:#5b82a8;
+ --panel:#ffffff;
+ --shadow:0 12px 36px #173b2810;
+ --brand-text:#37584a;
+ --brand-bg:#1f654e;
+ --live-text:#66766e;
+ --pulse:#45a77c;
+ --pulse-shadow:#45a77c20;
+ --control-border:#dfe7e0;
+ --control-bg:#ffffff;
+ --control-text:#244236;
+ --control-hover:#f3f7f4;
+ --period-bg:#e8ede8;
+ --period-text:#66756d;
+ --period-hover:#183d30;
+ --period-active-bg:#ffffff;
+ --period-active-text:#205b47;
+ --period-active-shadow:0 2px 7px #183d3018;
+ --notice-bg:#fff3e9;
+ --notice-text:#87552e;
+ --panel-border:#e6ece6;
+ --humidity-soft:#eaf0f7;
+ --dewpoint-soft:#f0eee6;
+ --card-label:#65756d;
+ --card-unit:#53645b;
+ --card-foot:#718079;
+ --legend:#839088;
+ --gridline:#e9eeea;
+ --axis:#718079;
+ --midnight:#aab9b0;
+ --zero-line:#76867d;
+ --range:#dceee4;
+ --tooltip-border:#dfe8e1;
+ --tooltip-shadow:0 8px 24px #173b2820;
+ --tooltip-text:#38564a;
+ --tooltip-strong:#14231f;
+ --empty:#718079;
+ --footer:#718079;
+ --battery-low:#a33b32;
+ --battery-unknown:#718079;
+ --focus:#26785f;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--text);
+ background:var(--page-bg);
+ font-synthesis:none;
+ text-rendering:optimizeLegibility
+}
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --text:#e4eee8;
+ --page-bg:#111914;
+ --page-glow:#1b3025;
+ --muted:#a5b5ab;
+ --line:#33443a;
+ --green:#71c6a1;
+ --green-soft:#1e392c;
+ --blue:#86afe0;
+ --panel:#1a241e;
+ --shadow:0 12px 36px #00000040;
+ --brand-text:#c2d8ca;
+ --brand-bg:#1f654e;
+ --live-text:#afbeb5;
+ --pulse:#58bf8c;
+ --pulse-shadow:#58bf8c30;
+ --control-border:#405349;
+ --control-bg:#1a241e;
+ --control-text:#d5e2d9;
+ --control-hover:#25372c;
+ --period-bg:#202c25;
+ --period-text:#b3c0b7;
+ --period-hover:#e4eee8;
+ --period-active-bg:#31473a;
+ --period-active-text:#e7f3eb;
+ --period-active-shadow:0 2px 7px #00000040;
+ --notice-bg:#3c2e20;
+ --notice-text:#e7c39d;
+ --panel-border:#2e3d33;
+ --humidity-soft:#26364b;
+ --dewpoint-soft:#343328;
+ --card-label:#c0cec5;
+ --card-unit:#c2d0c7;
+ --card-foot:#a5b5ab;
+ --legend:#a5b5ab;
+ --gridline:#334139;
+ --axis:#a5b5ab;
+ --midnight:#596b60;
+ --zero-line:#84948a;
+ --range:#254638;
+ --tooltip-border:#405349;
+ --tooltip-shadow:0 8px 24px #00000055;
+ --tooltip-text:#c7d7cd;
+ --tooltip-strong:#edf4ef;
+ --empty:#a5b5ab;
+ --footer:#a5b5ab;
+ --battery-low:#f08d82;
+ --battery-unknown:#a5b5ab;
+ --focus:#83caa5
+}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 84% 0%,var(--page-glow) 0,transparent 33rem),var(--page-bg)}
 button{font:inherit}.shell{max-width:1220px;margin:auto;padding:34px 28px 48px}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:38px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.08em;font-size:13px;color:#37584a}
-.brand-mark{width:34px;height:34px;border-radius:11px;background:#1f654e;color:white;display:grid;place-items:center}
-.brand-mark svg{width:22px;height:22px}.live{display:flex;align-items:center;gap:8px;color:#66766e;font-size:13px}
-.pulse{width:8px;height:8px;background:#45a77c;border-radius:50%;box-shadow:0 0 0 4px #45a77c20}
+.topbar-actions{display:flex;align-items:center;gap:16px}
+.theme-toggle{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--control-border);border-radius:10px;background:var(--control-bg);color:var(--control-text);cursor:pointer;font-size:12px;font-weight:650;transition:.15s}
+.theme-toggle:hover{background:var(--control-hover)}
+.theme-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.theme-toggle span:first-child{font-size:15px;line-height:1}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.08em;font-size:13px;color:var(--brand-text)}
+.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--brand-bg);color:white;display:grid;place-items:center}
+.brand-mark svg{width:22px;height:22px}.live{display:flex;align-items:center;gap:8px;color:var(--live-text);font-size:13px}
+.pulse{width:8px;height:8px;background:var(--pulse);border-radius:50%;box-shadow:0 0 0 4px var(--pulse-shadow)}
 .heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:750;margin:0 0 9px}
 h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:720;line-height:1.05}
-.subtitle{color:var(--muted);margin:10px 0 0;font-size:15px}.sensor-picker{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}.sensor-picker[hidden]{display:none}.sensor-picker select{max-width:100%;padding:7px 10px;border:1px solid #dfe7e0;border-radius:9px;background:#fff;color:#244236;font:inherit}
-.periods{display:flex;gap:4px;background:#e8ede8;border:1px solid #dfe7e0;padding:4px;border-radius:13px;flex-shrink:0}
-.periods button{border:0;border-radius:9px;padding:9px 14px;color:#66756d;background:transparent;cursor:pointer;font-size:13px;font-weight:650;transition:.15s}
-.periods button:hover{color:#183d30}.periods button[aria-pressed=true]{background:#fff;color:#205b47;box-shadow:0 2px 7px #183d3018}
-.notice{display:none;margin:0 0 18px;padding:12px 15px;border-radius:12px;background:#fff3e9;color:#87552e;font-size:14px}
+.subtitle{color:var(--muted);margin:10px 0 0;font-size:15px}.sensor-picker{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}.sensor-picker[hidden]{display:none}.sensor-picker select{max-width:100%;padding:7px 10px;border:1px solid var(--control-border);border-radius:9px;background:var(--panel);color:var(--control-text);font:inherit}
+.periods{display:flex;gap:4px;background:var(--period-bg);border:1px solid var(--control-border);padding:4px;border-radius:13px;flex-shrink:0}
+.periods button{border:0;border-radius:9px;padding:9px 14px;color:var(--period-text);background:transparent;cursor:pointer;font-size:13px;font-weight:650;transition:.15s}
+.periods button:hover{color:var(--period-hover)}.periods button[aria-pressed=true]{background:var(--panel);color:var(--period-active-text);box-shadow:var(--period-active-shadow)}
+.notice{display:none;margin:0 0 18px;padding:12px 15px;border-radius:12px;background:var(--notice-bg);color:var(--notice-text);font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
-.card,.panel{background:var(--panel);border:1px solid #e6ece6;border-radius:18px;box-shadow:var(--shadow)}
+.card,.panel{background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;box-shadow:var(--shadow)}
 .card{padding:20px 22px;min-height:126px;position:relative;overflow:hidden}
 .card:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-33px;top:-34px;background:var(--green-soft)}
-.card.humidity:after{background:#eaf0f7}.card.dewpoint:after{background:#f0eee6}
-.card-label{position:relative;z-index:1;color:#65756d;font-size:13px;font-weight:630}
+.card.humidity:after{background:var(--humidity-soft)}.card.dewpoint:after{background:var(--dewpoint-soft)}
+.card-label{position:relative;z-index:1;color:var(--card-label);font-size:13px;font-weight:630}
 .card-value{position:relative;z-index:1;margin-top:11px;font-size:34px;font-weight:730;letter-spacing:-.05em}
-.card-value small{font-size:18px;letter-spacing:0;font-weight:600;color:#53645b;margin-left:3px}
-.card-foot{position:relative;z-index:1;margin-top:5px;color:#91a097;font-size:12px}
+.card-value small{font-size:18px;letter-spacing:0;font-weight:600;color:var(--card-unit);margin-left:3px}
+.card-foot{position:relative;z-index:1;margin-top:5px;color:var(--card-foot);font-size:12px}
 .panel{padding:20px 22px 16px;margin-bottom:16px}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .panel-title{margin:0;font-size:16px;font-weight:700;letter-spacing:-.015em}
-.legend{font-size:12px;color:#839088;display:flex;align-items:center;gap:7px}
+.legend{font-size:12px;color:var(--legend);display:flex;align-items:center;gap:7px}
 .legend i{display:inline-block;width:19px;height:3px;background:var(--green);border-radius:3px}
 .graph{height:250px;margin-top:9px;position:relative}
 .graph svg{width:100%;height:100%;overflow:visible}
-.gridline{stroke:#e9eeea;stroke-width:1}.axis-label{fill:#89968f;font-size:11px;font-family:inherit}.midnight-line{stroke:#aab9b0;stroke-width:1;stroke-dasharray:4 4}
-.zero-line{stroke:#76867d;stroke-width:1.5;stroke-dasharray:6 5}.range{fill:#dceee4;opacity:.8}.range-bar{stroke:#dceee4;stroke-width:6;stroke-linecap:round}.line{fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.dot{fill:#fff;stroke:var(--green);stroke-width:2}.dot:focus-visible{stroke-width:3.5;outline:none}.chart-tooltip{position:absolute;z-index:3;max-width:min(260px,calc(100% - 16px));padding:8px 10px;border:1px solid #dfe8e1;border-radius:9px;background:#fff;box-shadow:0 8px 24px #173b2820;color:#38564a;font-size:12px;line-height:1.5;pointer-events:none;white-space:normal}.chart-tooltip strong{display:block;color:#14231f;font-size:12px}.empty{height:100%;display:grid;place-items:center;color:#96a29b;font-size:14px}
-.footer{display:flex;justify-content:space-between;gap:12px;color:#8a9790;font-size:12px;padding:10px 3px}
-.footer strong{color:#65756d;font-weight:600}.data-status{color:#65756d}.battery-ok{color:#26785f}.battery-low{color:#a33b32}.battery-unknown{color:#89968f}
-@media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
-@media(max-width:390px){.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
+.gridline{stroke:var(--gridline);stroke-width:1}.axis-label{fill:var(--axis);font-size:11px;font-family:inherit}.midnight-line{stroke:var(--midnight);stroke-width:1;stroke-dasharray:4 4}
+.zero-line{stroke:var(--zero-line);stroke-width:1.5;stroke-dasharray:6 5}.range{fill:var(--range);opacity:.8}.range-bar{stroke:var(--range);stroke-width:6;stroke-linecap:round}.line{fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:var(--panel);stroke:var(--green);stroke-width:2}.dot:focus-visible{stroke-width:3.5;outline:none}.chart-tooltip{position:absolute;z-index:3;max-width:min(260px,calc(100% - 16px));padding:8px 10px;border:1px solid var(--tooltip-border);border-radius:9px;background:var(--panel);box-shadow:0 8px 24px var(--tooltip-shadow);color:var(--tooltip-text);font-size:12px;line-height:1.5;pointer-events:none;white-space:normal}.chart-tooltip strong{display:block;color:var(--text);font-size:12px}.empty{height:100%;display:grid;place-items:center;color:var(--empty);font-size:14px}
+.footer{display:flex;justify-content:space-between;gap:12px;color:var(--footer);font-size:12px;padding:10px 3px}
+.footer strong{color:var(--card-label);font-weight:600}.data-status{color:var(--card-label)}.battery-ok{color:var(--green)}.battery-low{color:var(--battery-low)}.battery-unknown{color:var(--axis)}
+@media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
+@media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
 </head>
 <body>
@@ -56,7 +183,13 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16.5c2.5-5 5-5 7.5 0s5 5 8.5-2M5 9.5c2-3 4-3 6 0s4 3 7 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
       <span>SKY WEATHER OUTPOST</span>
     </div>
-    <div class="live"><span class="pulse"></span><span>lokalne pomiary</span></div>
+    <div class="topbar-actions">
+      <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Przełącz na ciemny motyw">
+        <span id="themeToggleIcon" aria-hidden="true">☾</span>
+        <span id="themeToggleLabel">Ciemny motyw</span>
+      </button>
+      <div class="live"><span class="pulse"></span><span>lokalne pomiary</span></div>
+    </div>
   </header>
 
   <section class="heading">
@@ -130,6 +263,46 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
   const $ = (id) => document.getElementById(id);
   const number = (value) => new Intl.NumberFormat("pl-PL", {maximumFractionDigits:1}).format(value);
   const dateTime = (value, options) => new Intl.DateTimeFormat("pl-PL", {timeZone:timezone,...options}).format(new Date(value));
+
+  function readSavedTheme() {
+    try {
+      const savedTheme = localStorage.getItem("swo-theme");
+      return savedTheme === "dark" || savedTheme === "light" ? savedTheme : null;
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  function setTheme(theme, persist = false) {
+    document.documentElement.dataset.theme = theme;
+    const isDark = theme === "dark";
+    $("themeToggle").setAttribute("aria-pressed", String(isDark));
+    $("themeToggle").setAttribute(
+      "aria-label",
+      isDark ? "Przełącz na jasny motyw" : "Przełącz na ciemny motyw"
+    );
+    $("themeToggleIcon").textContent = isDark ? "☀" : "☾";
+    $("themeToggleLabel").textContent = isDark ? "Jasny motyw" : "Ciemny motyw";
+    if (persist) {
+      try {
+        localStorage.setItem("swo-theme", theme);
+      } catch (_error) {
+        // Keep the selected theme for this page even if storage is unavailable.
+      }
+    }
+  }
+
+  const themePreference = window.matchMedia("(prefers-color-scheme: dark)");
+  $("themeToggle").addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark"
+      ? "light"
+      : "dark";
+    setTheme(nextTheme, true);
+  });
+  themePreference.addEventListener("change", (event) => {
+    if (!readSavedTheme()) setTheme(event.matches ? "dark" : "light");
+  });
+  setTheme(document.documentElement.dataset.theme || "light");
 
   document.querySelectorAll("[data-period]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -337,7 +510,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     }
     segments.forEach((segment)=>{
       const line=segment.map(({item,index},segmentIndex)=>(segmentIndex?"L":"M")+" "+x(index)+" "+y(item.average)).join(" ");
-      element("path",{d:line,class:"line",stroke:metric==="humidity"?"#5b82a8":"#26785f"});
+      element("path",{d:line,class:"line",stroke:metric==="humidity"?"var(--blue)":"var(--green)"});
     });
     let timeLabels;
     if(period==="day"){
@@ -419,7 +592,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         cy:y(item.average),
         r:3.4,
         class:"dot",
-        stroke:metric==="humidity"?"#5b82a8":"#26785f",
+        stroke:metric==="humidity"?"var(--blue)":"var(--green)",
         tabindex:"0",
         "aria-describedby":tooltip.id,
         "aria-label":dateTime(item.at,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+
