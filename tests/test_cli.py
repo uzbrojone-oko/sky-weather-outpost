@@ -341,6 +341,7 @@ def test_weather_current_prints_latest_reading(monkeypatch, capsys):
     assert "Pomiar: 19.10.2026, 16:48" in captured.out
     assert "Temperatura: 10,4 °C" in captured.out
     assert "Wilgotność: 79%" in captured.out
+    assert "Punkt rosy: 7,0 °C" in captured.out
     assert "Bateria: OK" in captured.out
     assert captured.err == ""
 
@@ -438,6 +439,7 @@ def test_weather_current_fetches_and_formats_api_response(
     assert "Pomiar: 19.10.2026, 16:48" in captured.out
     assert "Temperatura: 10,4 °C" in captured.out
     assert "Wilgotność: 79%" in captured.out
+    assert "Punkt rosy: 7,0 °C" in captured.out
     assert "Bateria: OK" in captured.out
     assert captured.err == ""
 
