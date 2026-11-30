@@ -60,7 +60,7 @@ def _build_parser() -> argparse.ArgumentParser:
     restore_parser.add_argument("--output", required=True, help="New database path")
 
     status_parser = commands.add_parser(
-        "status", help="Show local database, sensor and backup status"
+        "status", help="Show local Outpost database, sensor, disk and service status"
     )
     status_parser.add_argument("--config")
     status_parser.add_argument(

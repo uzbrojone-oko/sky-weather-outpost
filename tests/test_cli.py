@@ -1019,6 +1019,7 @@ def test_status_reports_database_sensor_battery_and_latest_backup(
         ),
     )
     monkeypatch.setattr(cli, "load_config", lambda _path: config)
+    monkeypatch.setattr("app.status._systemd_is_available", lambda: False)
 
     exit_code = cli.main(["status"])
 
@@ -1054,6 +1055,7 @@ def test_status_warns_for_stale_sensor_and_low_battery(
     backup_path.parent.mkdir()
     backup_path.write_bytes(b"backup marker")
     monkeypatch.setattr(cli, "load_config", lambda _path: config)
+    monkeypatch.setattr("app.status._systemd_is_available", lambda: False)
 
     exit_code = cli.main(["status"])
 
@@ -1079,6 +1081,7 @@ def test_status_reports_missing_database_without_creating_it(
         }
     )
     monkeypatch.setattr(cli, "load_config", lambda _path: config)
+    monkeypatch.setattr("app.status._systemd_is_available", lambda: False)
 
     exit_code = cli.main(["status"])
 

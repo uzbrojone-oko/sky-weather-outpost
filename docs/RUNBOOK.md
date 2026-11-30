@@ -43,7 +43,7 @@ Check the configured database, latest sensor signal and battery, and the newest 
 outpost status --config "$HOME/.config/sky-weather-outpost/live.yaml"
 ```
 
-The command is read-only. It reports a warning (exit code 1) when the database is unavailable, the database filesystem has less free space than `storage.min_free_disk_mb` (1024 MiB by default), a configured weather sensor has no recent reading, a battery is low, no backup file exists, or the newest backup is older than `storage.backup_max_age_days` (7 days by default). Backups are checked in the database's `backups/` directory. It does not inspect or restart systemd services.
+The command is read-only. It reports a warning (exit code 1) when the database is unavailable, the database filesystem has less free space than `storage.min_free_disk_mb` (1024 MiB by default), a configured weather sensor has no recent reading, a battery is low, no backup file exists, the newest backup is older than `storage.backup_max_age_days` (7 days by default), or either Outpost systemd service is not active. Backups are checked in the database's `backups/` directory. Systemd checks are skipped when `systemd` is unavailable. The command does not restart services.
 
 For scripts and monitoring, request structured JSON instead:
 
@@ -52,7 +52,7 @@ outpost status --format json --config "$HOME/.config/sky-weather-outpost/live.ya
 ```
 
 The JSON includes an overall `status`, location and node names, and individual
-database, sensor and backup checks. The command keeps the same exit codes as
+database, sensor, disk, backup and (when available) systemd service checks. The command keeps the same exit codes as
 text output: `0` for healthy and `1` when a check reports a problem.
 
 ## Dashboard

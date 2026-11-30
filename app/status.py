@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import shutil
 import sqlite3
+import subprocess
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -12,6 +13,10 @@ from app.storage.database import CURRENT_SCHEMA_VERSION
 from app.storage.repository import get_latest_reading
 
 SENSOR_STALE_AFTER_SECONDS = 15 * 60
+SYSTEMD_UNITS = (
+    "sky-weather-outpost-api.service",
+    "sky-weather-outpost-ingest.service",
+)
 
 
 @dataclass(frozen=True)
@@ -267,12 +272,58 @@ def build_status_report(
                 )
             )
 
+    if _systemd_is_available():
+        for unit in SYSTEMD_UNITS:
+            try:
+                result = subprocess.run(
+                    ["systemctl", "is-active", unit],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=5,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                service_state = "error"
+                message = f"Usługa {unit}: BŁĄD · {exc}"
+                check_status = "error"
+            else:
+                service_state = result.stdout.strip() or "unknown"
+                check_status = (
+                    "ok"
+                    if result.returncode == 0 and service_state == "active"
+                    else "warning"
+                )
+                message = (
+                    f"Usługa {unit}: OK · aktywna"
+                    if check_status == "ok"
+                    else f"Usługa {unit}: {service_state}"
+                )
+
+            lines.append(message)
+            checks.append(
+                StatusCheck(
+                    "service",
+                    check_status,
+                    message,
+                    {"unit": unit, "active_state": service_state},
+                )
+            )
+            if check_status != "ok":
+                has_warning = True
+
     return StatusReport(
         tuple(lines),
         1 if has_warning else 0,
         config.site.name,
         config.node.name or config.node.id,
         tuple(checks),
+    )
+
+
+def _systemd_is_available() -> bool:
+    return (
+        Path("/run/systemd/system").is_dir()
+        and shutil.which("systemctl") is not None
     )
 
 
