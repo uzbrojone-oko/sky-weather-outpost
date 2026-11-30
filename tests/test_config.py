@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from app.config.loader import ConfigError, load_config
+from app.config.models import StorageConfig
 
 
 def test_load_city_lab_example():
@@ -14,6 +15,12 @@ def test_load_city_lab_example():
     assert config.node.name == "City Lab"
     assert config.modules.rtl433.enabled is True
     assert config.devices[0].match.model == "Bresser-3CH"
+
+
+def test_storage_config_defaults_backup_age_limit_to_seven_days():
+    config = StorageConfig(sqlite_path="outpost.sqlite")
+
+    assert config.backup_max_age_days == 7
 
 
 def test_alternate_site_and_node_are_accepted(tmp_path: Path):

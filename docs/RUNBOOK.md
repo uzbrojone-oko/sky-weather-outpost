@@ -43,7 +43,7 @@ Check the configured database, latest sensor signal and battery, and the newest 
 outpost status --config "$HOME/.config/sky-weather-outpost/live.yaml"
 ```
 
-The command is read-only. It reports a warning (exit code 1) when the database is unavailable, a configured weather sensor has no recent reading, a battery is low, or no backup file exists in the database's `backups/` directory. It does not inspect or restart systemd services.
+The command is read-only. It reports a warning (exit code 1) when the database is unavailable, a configured weather sensor has no recent reading, a battery is low, no backup file exists, or the newest backup is older than `storage.backup_max_age_days` (7 days by default). Backups are checked in the database's `backups/` directory. It does not inspect or restart systemd services.
 
 For scripts and monitoring, request structured JSON instead:
 

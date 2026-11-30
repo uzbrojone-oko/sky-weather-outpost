@@ -32,6 +32,7 @@ modules:
 
 storage:
   sqlite_path: ./data/outpost.sqlite
+  backup_max_age_days: 7
 
 logging:
   level: INFO
@@ -91,6 +92,7 @@ modules:
 
 storage:
   sqlite_path: /var/lib/sky-weather-outpost/outpost.sqlite
+  backup_max_age_days: 7
 
 archive:
   nas_enabled: true
@@ -112,3 +114,6 @@ dashboard:
     - top_night
     - system_status
 ```
+
+`storage.backup_max_age_days` controls when `outpost status` reports an
+existing backup as stale. It defaults to 7 days and must be a positive integer.
