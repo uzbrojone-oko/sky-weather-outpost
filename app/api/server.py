@@ -1,4 +1,6 @@
+import hmac
 import json
+import os
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -7,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 from app.config.models import OutpostConfig
 from app.dashboard import DASHBOARD_HTML
 from app.history import HISTORY_PERIODS, history_window
+from app.status import build_status_report
 from app.storage.database import initialize_database
 from app.storage.repository import get_latest_reading, get_reading_history
 
@@ -21,11 +24,15 @@ def create_api_server(
     initialize_database(database_path)
 
     class ApiHandler(BaseHTTPRequestHandler):
-        def _send_json(self, status: int, payload: dict) -> None:
+        def _send_json(
+            self, status: int, payload: dict, *, no_store: bool = False
+        ) -> None:
             body = json.dumps(payload).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
+            if no_store:
+                self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
 
@@ -55,6 +62,37 @@ def create_api_server(
                     self._send_json(503, {"status": "error"})
                 else:
                     self._send_json(200, {"status": "ok"})
+                return
+
+            if request.path == "/api/v1/internal/status":
+                if not config.api.internal_enabled:
+                    self._send_json(404, {"error": "not_found"}, no_store=True)
+                    return
+
+                expected_token = os.environ.get("OUTPOST_INTERNAL_TOKEN")
+                if not expected_token:
+                    self._send_json(
+                        503,
+                        {"error": "internal_auth_not_configured"},
+                        no_store=True,
+                    )
+                    return
+
+                authorization = self.headers.get("Authorization", "")
+                scheme, _, supplied_token = authorization.partition(" ")
+                if (
+                    scheme.lower() != "bearer"
+                    or not supplied_token
+                    or not hmac.compare_digest(
+                        supplied_token.encode("utf-8"),
+                        expected_token.encode("utf-8"),
+                    )
+                ):
+                    self._send_json(401, {"error": "unauthorized"}, no_store=True)
+                    return
+
+                report = build_status_report(config)
+                self._send_json(200, report.as_dict(), no_store=True)
                 return
 
             if request.path not in {

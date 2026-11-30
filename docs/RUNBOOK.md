@@ -73,6 +73,33 @@ full health endpoint URL with `--url`. A healthy API prints `API: OK`; a
 failed check exits with status 1. The endpoint is controlled by
 `api.internal_enabled` and returns only a minimal status response.
 
+The detailed status endpoint uses the shared status report and requires a
+Bearer token. Create a root-readable environment file for the API service:
+
+```bash
+sudo install -d -m 750 /etc/sky-weather-outpost
+sudo install -m 600 /dev/null /etc/sky-weather-outpost/api.env
+sudoedit /etc/sky-weather-outpost/api.env
+```
+
+Add `OUTPOST_INTERNAL_TOKEN=<long-random-token>` to that file, then reload
+systemd and restart the API service:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart sky-weather-outpost-api.service
+```
+
+Request the report with:
+
+```bash
+curl -H "Authorization: Bearer <long-random-token>" \
+  http://127.0.0.1:8000/api/v1/internal/status
+```
+
+The status endpoint returns `404` when internal endpoints are disabled and
+`503` when the API has no token configured.
+
 The current public readings endpoint is available locally and to clients on the LAN:
 
 ```bash
