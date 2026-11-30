@@ -21,6 +21,7 @@ def test_storage_config_defaults_backup_age_limit_to_seven_days():
     config = StorageConfig(sqlite_path="outpost.sqlite")
 
     assert config.backup_max_age_days == 7
+    assert config.min_free_disk_mb == 1024
 
 
 def test_alternate_site_and_node_are_accepted(tmp_path: Path):
