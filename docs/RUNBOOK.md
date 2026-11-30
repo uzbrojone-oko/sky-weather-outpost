@@ -55,6 +55,38 @@ The JSON includes an overall `status`, location and node names, and individual
 database, sensor, disk, backup and (when available) systemd service checks. The command keeps the same exit codes as
 text output: `0` for healthy and `1` when a check reports a problem.
 
+To fetch the shared report from the authenticated API, save the token once in
+the owner-only client token file. The prompt below does not echo the token:
+
+```bash
+python3 - <<'PY'
+from getpass import getpass
+import os
+from pathlib import Path
+
+path = Path.home() / ".config" / "sky-weather-outpost" / "internal-token"
+path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+if path.exists():
+    raise SystemExit(f"Token file already exists: {path}")
+os.umask(0o077)
+token = getpass("Paste the internal status token: ").strip()
+if not token:
+    raise SystemExit("Token is empty")
+path.write_text(token + "\n", encoding="utf-8")
+path.chmod(0o600)
+print(f"Saved private token file: {path}")
+PY
+```
+
+Then request local status without entering the token again:
+
+```bash
+outpost status --url http://127.0.0.1:8000/api/v1/internal/status
+```
+
+The CLI also accepts `OUTPOST_INTERNAL_TOKEN` or `--token-file`. For a remote
+host, use an HTTPS URL; plain HTTP is accepted only for loopback addresses.
+
 ## Dashboard
 
 Open the weather dashboard locally at `http://127.0.0.1:8000/` or from another device on the LAN at `http://<host-ip>:8000/`. It shows the latest reading and temperature and humidity history for the selected period.

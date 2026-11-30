@@ -42,6 +42,11 @@ requires `Authorization: Bearer <token>`. Set `OUTPOST_INTERNAL_TOKEN` in the
 API service environment. If no token is configured, the endpoint returns
 `503`; if internal endpoints are disabled, it returns `404`.
 
+`outpost status --url` can call this endpoint using `OUTPOST_INTERNAL_TOKEN`
+or a private token file. The CLI permits plain HTTP only for loopback URLs;
+remote status requests must use HTTPS so the bearer token is not sent in clear
+text over the network.
+
 Ingest endpoints:
 
 ```text
