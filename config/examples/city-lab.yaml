@@ -22,6 +22,7 @@ modules:
 storage:
   sqlite_path: ./data/outpost.sqlite
   backup_max_age_days: 7
+  min_free_disk_mb: 1024
 
 logging:
   level: INFO

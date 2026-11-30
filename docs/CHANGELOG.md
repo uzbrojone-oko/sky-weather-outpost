@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Check free space on the database filesystem in `outpost status`, with a configurable minimum.
 - Warn when the newest SQLite backup exceeds the configurable `storage.backup_max_age_days` threshold.
 - Add structured JSON output to `outpost status` for local monitoring and automation.
 - Add an internal API health endpoint and `outpost health` CLI check for API and SQLite availability.

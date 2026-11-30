@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -166,6 +167,46 @@ def build_status_report(
                     },
                 )
             )
+
+    disk_path = database_path.parent
+    while not disk_path.exists() and disk_path != disk_path.parent:
+        disk_path = disk_path.parent
+    try:
+        disk_usage = shutil.disk_usage(disk_path)
+    except OSError as exc:
+        message = f"Dysk: BŁĄD · {exc}"
+        lines.append(message)
+        checks.append(StatusCheck("disk", "error", message, {}))
+        has_warning = True
+    else:
+        minimum_free_bytes = config.storage.min_free_disk_mb * 1024 * 1024
+        disk_is_low = disk_usage.free < minimum_free_bytes
+        if disk_is_low:
+            has_warning = True
+            message = (
+                f"Dysk: MAŁO MIEJSCA · {disk_usage.free // (1024 * 1024)} MiB "
+                f"wolne (minimum: {config.storage.min_free_disk_mb} MiB)"
+            )
+        else:
+            message = f"Dysk: OK · {disk_usage.free // (1024 * 1024)} MiB wolne"
+        lines.append(message)
+        checks.append(
+            StatusCheck(
+                "disk",
+                "warning" if disk_is_low else "ok",
+                message,
+                {
+                    "free_bytes": disk_usage.free,
+                    "total_bytes": disk_usage.total,
+                    "free_percent": round(
+                        disk_usage.free / disk_usage.total * 100, 1
+                    )
+                    if disk_usage.total
+                    else 0.0,
+                    "minimum_free_bytes": minimum_free_bytes,
+                },
+            )
+        )
 
     try:
         backup = _latest_backup(database_path)

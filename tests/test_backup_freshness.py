@@ -1,6 +1,7 @@
 import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -15,6 +16,7 @@ from app.storage.database import initialize_database
 )
 def test_status_checks_backup_age_against_configured_limit(
     tmp_path: Path,
+    monkeypatch,
     backup_age_days: int,
     expected_status: str,
     expected_exit_code: int,
@@ -37,6 +39,14 @@ def test_status_checks_backup_age_against_configured_limit(
     now = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
     modified_at = now - timedelta(days=backup_age_days)
     os.utime(backup_path, (modified_at.timestamp(), modified_at.timestamp()))
+    monkeypatch.setattr(
+        "app.status.shutil.disk_usage",
+        lambda _path: SimpleNamespace(
+            total=10 * 1024**3,
+            used=8 * 1024**3,
+            free=2 * 1024**3,
+        ),
+    )
 
     report = build_status_report(config, now=now)
     backup_check = next(

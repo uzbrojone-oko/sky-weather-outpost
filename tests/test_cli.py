@@ -2,6 +2,7 @@ import csv
 import io
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 from app.api.server import create_api_server
 from app.cli import main
@@ -1009,6 +1010,14 @@ def test_status_reports_database_sensor_battery_and_latest_backup(
     backup_path = tmp_path / "backups" / "outpost-latest.sqlite"
     backup_path.parent.mkdir()
     backup_path.write_bytes(b"backup marker")
+    monkeypatch.setattr(
+        "app.status.shutil.disk_usage",
+        lambda _path: SimpleNamespace(
+            total=10 * 1024**3,
+            used=8 * 1024**3,
+            free=2 * 1024**3,
+        ),
+    )
     monkeypatch.setattr(cli, "load_config", lambda _path: config)
 
     exit_code = cli.main(["status"])

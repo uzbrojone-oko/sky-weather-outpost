@@ -33,6 +33,7 @@ modules:
 storage:
   sqlite_path: ./data/outpost.sqlite
   backup_max_age_days: 7
+  min_free_disk_mb: 1024
 
 logging:
   level: INFO
@@ -93,6 +94,7 @@ modules:
 storage:
   sqlite_path: /var/lib/sky-weather-outpost/outpost.sqlite
   backup_max_age_days: 7
+  min_free_disk_mb: 1024
 
 archive:
   nas_enabled: true
@@ -117,3 +119,5 @@ dashboard:
 
 `storage.backup_max_age_days` controls when `outpost status` reports an
 existing backup as stale. It defaults to 7 days and must be a positive integer.
+`storage.min_free_disk_mb` sets the minimum free space required on the
+filesystem that contains the database. It defaults to 1024 MiB.

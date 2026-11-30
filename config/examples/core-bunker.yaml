@@ -24,6 +24,7 @@ modules:
 storage:
   sqlite_path: /var/lib/sky-weather-outpost/outpost.sqlite
   backup_max_age_days: 7
+  min_free_disk_mb: 1024
 
 archive:
   nas_enabled: true

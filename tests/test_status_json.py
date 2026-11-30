@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from app import cli
 from app.config.loader import load_config
@@ -21,6 +22,14 @@ def test_status_json_contains_machine_readable_check_results(
         }
     )
     initialize_database(database_path)
+    monkeypatch.setattr(
+        "app.status.shutil.disk_usage",
+        lambda _path: SimpleNamespace(
+            total=10 * 1024**3,
+            used=8 * 1024**3,
+            free=2 * 1024**3,
+        ),
+    )
     monkeypatch.setattr(cli, "load_config", lambda _path: config)
 
     exit_code = cli.main(["status", "--format", "json"])
@@ -34,11 +43,14 @@ def test_status_json_contains_machine_readable_check_results(
     assert [check["component"] for check in report["checks"]] == [
         "database",
         "sensor",
+        "disk",
         "backup",
     ]
     assert report["checks"][0]["status"] == "ok"
     assert report["checks"][0]["schema_version"] == 1
     assert report["checks"][1]["status"] == "missing"
     assert report["checks"][1]["device_key"] == config.devices[0].key
-    assert report["checks"][2]["status"] == "missing"
+    assert report["checks"][2]["status"] == "ok"
+    assert report["checks"][2]["minimum_free_bytes"] == 1024 * 1024 * 1024
+    assert report["checks"][3]["status"] == "missing"
     assert captured.err == ""
