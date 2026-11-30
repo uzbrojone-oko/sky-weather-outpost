@@ -14,6 +14,8 @@ from app.status import build_status_report
 from app.storage.database import initialize_database
 from app.storage.repository import get_latest_reading, get_reading_history
 
+CITY_LAB_ICON_PATH = Path(__file__).resolve().parents[1] / "static" / "icons" / "city-lab.png"
+
 
 def create_api_server(
     config: OutpostConfig,
@@ -43,6 +45,14 @@ def create_api_server(
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _send_png(self, status: int, body: bytes) -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "public, max-age=86400")
             self.end_headers()
             self.wfile.write(body)
 
@@ -101,12 +111,22 @@ def create_api_server(
                 "/dashboard",
                 "/api/v1/public/current",
                 "/api/v1/public/history",
+                "/static/icons/city-lab.png",
             }:
                 self._send_json(404, {"error": "not_found"})
                 return
 
             if not config.api.public_enabled:
                 self._send_json(404, {"error": "not_found"})
+                return
+
+            if request.path == "/static/icons/city-lab.png":
+                try:
+                    icon = CITY_LAB_ICON_PATH.read_bytes()
+                except OSError:
+                    self._send_json(404, {"error": "not_found"})
+                else:
+                    self._send_png(200, icon)
                 return
 
             if request.path in {"/", "/dashboard"}:

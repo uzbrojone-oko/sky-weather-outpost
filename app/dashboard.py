@@ -7,7 +7,7 @@ DASHBOARD_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Sky Weather Outpost</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231f654e'/%3E%3Cpath d='M4 16.5c2.5-5 5-5 7.5 0s5 5 8.5-2M5 9.5c2-3 4-3 6 0s4 3 7 0' fill='none' stroke='%23d8f1e4' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/static/icons/city-lab.png">
 <script>
 (() => {
   let savedTheme = null;
@@ -141,7 +141,7 @@ button{font:inherit}.shell{max-width:1220px;margin:auto;padding:34px 28px 48px}
 .theme-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .theme-toggle span:first-child{font-size:15px;line-height:1}
 .brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.08em;font-size:13px;color:var(--brand-text)}
-.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--brand-bg);color:white;display:grid;place-items:center}
+.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--brand-bg);color:white;display:grid;place-items:center}.brand-mark img{width:25px;height:25px;object-fit:contain;display:block}
 .brand-mark svg{width:22px;height:22px}.live{display:flex;align-items:center;gap:8px;color:var(--live-text);font-size:13px}
 .pulse{width:8px;height:8px;background:var(--pulse);border-radius:50%;box-shadow:0 0 0 4px var(--pulse-shadow)}
 .heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}
@@ -172,6 +172,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .zero-line{stroke:var(--zero-line);stroke-width:1.5;stroke-dasharray:6 5}.range{fill:var(--range);opacity:.8}.range-bar{stroke:var(--range);stroke-width:6;stroke-linecap:round}.line{fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .dot{fill:var(--panel);stroke:var(--green);stroke-width:2}.dot:focus-visible{stroke-width:3.5;outline:none}.chart-tooltip{position:absolute;z-index:3;max-width:min(260px,calc(100% - 16px));padding:8px 10px;border:1px solid var(--tooltip-border);border-radius:9px;background:var(--panel);box-shadow:0 8px 24px var(--tooltip-shadow);color:var(--tooltip-text);font-size:12px;line-height:1.5;pointer-events:none;white-space:normal}.chart-tooltip strong{display:block;color:var(--text);font-size:12px}.empty{height:100%;display:grid;place-items:center;color:var(--empty);font-size:14px}
 .footer{display:flex;justify-content:space-between;gap:12px;color:var(--footer);font-size:12px;padding:10px 3px}
+.footer a{color:inherit;text-underline-offset:2px}.footer a:hover{color:var(--text)}
 .footer strong{color:var(--card-label);font-weight:600}.data-status{color:var(--card-label)}.battery-ok{color:var(--green)}.battery-low{color:var(--battery-low)}.battery-unknown{color:var(--axis)}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
@@ -181,7 +182,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 <main class="shell">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16.5c2.5-5 5-5 7.5 0s5 5 8.5-2M5 9.5c2-3 4-3 6 0s4 3 7 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <span class="brand-mark"><img src="/static/icons/city-lab.png" alt=""></span>
       <span>SKY WEATHER OUTPOST</span>
     </div>
     <div class="topbar-actions">
@@ -249,6 +250,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     <span id="batteryStatus" class="battery-unknown">Bateria: —</span>
     <span id="dataStatus">Ostatni pomiar: —</span>
     <span>Ostatnia aktualizacja: <strong id="updatedAt">—</strong></span>
+    <span>Ikona: <a href="https://www.flaticon.com/free-icon/city_4638396" target="_blank" rel="noopener noreferrer">City — KP Arts / Flaticon</a></span>
   </footer>
 </main>
 <script>

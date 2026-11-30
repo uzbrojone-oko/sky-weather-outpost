@@ -365,6 +365,15 @@ def test_dashboard_is_served_from_api_root(tmp_path: Path):
     thread.start()
 
     try:
+        icon_url = f"http://127.0.0.1:{server.server_port}/static/icons/city-lab.png"
+        with urlopen(icon_url, timeout=2) as response:
+            icon = response.read()
+            assert response.status == 200
+            assert response.headers.get_content_type() == "image/png"
+            assert icon.startswith(bytes.fromhex("89504e470d0a1a0a"))
+            assert int.from_bytes(icon[16:20], "big") == 512
+            assert int.from_bytes(icon[20:24], "big") == 512
+
         with urlopen(f"http://127.0.0.1:{server.server_port}/", timeout=2) as response:
             html = response.read().decode("utf-8")
             assert response.status == 200
@@ -373,7 +382,9 @@ def test_dashboard_is_served_from_api_root(tmp_path: Path):
             assert "Punkt rosy" in html
             assert "dew_point" in html
             assert 'rel="icon"' in html
-            assert "data:image/svg+xml" in html
+            assert 'href="/static/icons/city-lab.png"' in html
+            assert "Ikona: " in html
+            assert "KP Arts / Flaticon" in html
             assert 'id="themeToggle"' in html
             assert ':root[data-theme="dark"]' in html
             assert 'prefers-color-scheme: dark' in html
