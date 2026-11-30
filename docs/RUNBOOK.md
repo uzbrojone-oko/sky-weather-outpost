@@ -45,6 +45,16 @@ outpost status --config "$HOME/.config/sky-weather-outpost/live.yaml"
 
 The command is read-only. It reports a warning (exit code 1) when the database is unavailable, a configured weather sensor has no recent reading, a battery is low, or no backup file exists in the database's `backups/` directory. It does not inspect or restart systemd services.
 
+For scripts and monitoring, request structured JSON instead:
+
+```bash
+outpost status --format json --config "$HOME/.config/sky-weather-outpost/live.yaml"
+```
+
+The JSON includes an overall `status`, location and node names, and individual
+database, sensor and backup checks. The command keeps the same exit codes as
+text output: `0` for healthy and `1` when a check reports a problem.
+
 ## Dashboard
 
 Open the weather dashboard locally at `http://127.0.0.1:8000/` or from another device on the LAN at `http://<host-ip>:8000/`. It shows the latest reading and temperature and humidity history for the selected period.
