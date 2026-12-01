@@ -76,20 +76,19 @@ def run_showoff(
     return 1 if report.exit_code else 0
 
 
-_FONT_5X7 = {
-    "A": (" ### ", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"),
-    "E": ("#####", "#    ", "#    ", "#### ", "#    ", "#    ", "#####"),
-    "H": ("#   #", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"),
-    "K": ("#   #", "#  # ", "# #  ", "##   ", "# #  ", "#  # ", "#   #"),
-    "O": (" ### ", "#   #", "#   #", "#   #", "#   #", "#   #", " ### "),
-    "P": ("#### ", "#   #", "#   #", "#### ", "#    ", "#    ", "#    "),
-    "R": ("#### ", "#   #", "#   #", "#### ", "# #  ", "#  # ", "#   #"),
-    "S": ("#####", "#    ", "#    ", " ### ", "    #", "    #", "#####"),
-    "T": ("#####", "  #  ", "  #  ", "  #  ", "  #  ", "  #  ", "  #  "),
-    "U": ("#   #", "#   #", "#   #", "#   #", "#   #", "#   #", " ### "),
-    "W": ("#   #", "#   #", "#   #", "# # #", "# # #", "## ##", "#   #"),
-    "Y": ("#   #", "#   #", " # # ", "  #  ", "  #  ", "  #  ", "  #  "),
-}
+# FIGlet Small Slant (SmSlant by Glenn Chappell, 1993), pre-rendered for no runtime dependency.
+_SMALL_SLANT_SKY_WEATHER = (
+    "   ____  __ ____  __    _      _________ ________ _________",
+    "  / __/ / //_/\\\\ \\\\/ / | | /| / / __/ _ /_  __/ // / __/ _ \\\\",
+    " _\\\\ \\\\/ ,<    \\\\  /   | |/ |/ / _// __ |/ / / _  / _// , _/",
+    "/___/ /_/|_|   /_/     |__/|__/___/_/ |_/_/ /_//_/___/_/|_|",
+)
+_SMALL_SLANT_OUTPOST = (
+    "  ____   __  ___________   ____   __________",
+    " / __ \\\\/ / / /_  __/ _ \\\\/ __ \\\\/ __/_  __/",
+    "/ /_/ // /_/ / / / / ___// /_/ /_\\\\ \\\\/ /",
+    "\\\\____/\\\\____//_/ /_/    \\\\____/___/ /_/",
+)
 _SCENE_WIDTH = 96
 _SCENE_HEIGHT = 21
 _STARS = (
@@ -102,7 +101,7 @@ _STARS = (
 
 def _play_intro(stream: TextIO) -> None:
     if not stream.isatty():
-        stream.write("\n" + _render_3d_banner() + "\n")
+        stream.write("\n" + _render_banner() + "\n")
         stream.flush()
         return
 
@@ -125,9 +124,7 @@ def _play_intro(stream: TextIO) -> None:
             stream.flush()
             time.sleep(0.16)
         time.sleep(0.25)
-        banner = _render_3d_banner()
-        banner = banner.replace("#", "\x1b[96m#\x1b[0m")
-        banner = banner.replace(".", "\x1b[90m.\x1b[0m")
+        banner = _render_banner(color=True)
         stream.write("\x1b[2J\x1b[H" + banner + "\n")
         stream.flush()
         time.sleep(0.6)
@@ -192,45 +189,25 @@ def _scene_frame(
     return "\n".join("".join(row).rstrip() for row in canvas)
 
 
-def _render_3d_banner() -> str:
-    lines = [
-        *_render_3d_line("SKY WEATHER"),
+def _render_banner(*, color: bool = False) -> str:
+    art_lines = [
+        *_SMALL_SLANT_SKY_WEATHER,
         "",
-        *_render_3d_line("OUTPOST"),
+        *_SMALL_SLANT_OUTPOST,
     ]
-    width = max(map(len, lines))
-    border = "+" + "-" * (width + 4) + "+"
-    centered = [f"|  {line.center(width)}  |" for line in lines]
-    return "\n".join(
-        [
-            border,
-            *centered,
-            border,
-            "             SKY WEATHER OUTPOST",
-        ]
+    left_padding = max(
+        0,
+        (_SCENE_WIDTH - max(map(len, art_lines))) // 2,
     )
-
-
-def _render_3d_line(text: str) -> list[str]:
-    face_width = len(text) * 6 - 1
-    canvas = [[" "] * (face_width + 1) for _ in range(8)]
-    glyph_positions = []
-
-    x = 0
-    for char in text:
-        if char != " ":
-            for y, row in enumerate(_FONT_5X7[char]):
-                for column, pixel in enumerate(row):
-                    if pixel == "#":
-                        glyph_positions.append((x + column, y))
-        x += 6
-
-    for x, y in glyph_positions:
-        canvas[y + 1][x + 1] = "."
-    for x, y in glyph_positions:
-        canvas[y][x] = "#"
-
-    return ["".join(row).rstrip() for row in canvas]
+    art_lines = [" " * left_padding + line for line in art_lines]
+    caption = "SKY WEATHER OUTPOST".center(_SCENE_WIDTH).rstrip()
+    if color:
+        art_lines = [
+            f"\x1b[96m{line}\x1b[0m" if line else ""
+            for line in art_lines
+        ]
+        caption = f"\x1b[97m{caption}\x1b[0m"
+    return "\n".join([*art_lines, caption])
 
 
 def _run_step(
