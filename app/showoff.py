@@ -76,26 +76,27 @@ def run_showoff(
     return 1 if report.exit_code else 0
 
 
-_FONT_5X5 = {
-    "A": (" ### ", "#   #", "#####", "#   #", "#   #"),
-    "E": ("#####", "#    ", "#### ", "#    ", "#####"),
-    "H": ("#   #", "#   #", "#####", "#   #", "#   #"),
-    "K": ("#   #", "#  # ", "###  ", "#  # ", "#   #"),
-    "O": ("#####", "#   #", "#   #", "#   #", "#####"),
-    "P": ("#### ", "#   #", "#### ", "#    ", "#    "),
-    "R": ("#### ", "#   #", "#### ", "#  # ", "#   #"),
-    "S": ("#####", "#    ", "#####", "    #", "#####"),
-    "T": ("#####", "  #  ", "  #  ", "  #  ", "  #  "),
-    "U": ("#   #", "#   #", "#   #", "#   #", "#####"),
-    "W": ("#   #", "#   #", "# # #", "## ##", "#   #"),
-    "Y": ("#   #", "#   #", " ### ", "  #  ", "  #  "),
+_FONT_5X7 = {
+    "A": (" ### ", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"),
+    "E": ("#####", "#    ", "#    ", "#### ", "#    ", "#    ", "#####"),
+    "H": ("#   #", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"),
+    "K": ("#   #", "#  # ", "# #  ", "##   ", "# #  ", "#  # ", "#   #"),
+    "O": (" ### ", "#   #", "#   #", "#   #", "#   #", "#   #", " ### "),
+    "P": ("#### ", "#   #", "#   #", "#### ", "#    ", "#    ", "#    "),
+    "R": ("#### ", "#   #", "#   #", "#### ", "# #  ", "#  # ", "#   #"),
+    "S": ("#####", "#    ", "#    ", " ### ", "    #", "    #", "#####"),
+    "T": ("#####", "  #  ", "  #  ", "  #  ", "  #  ", "  #  ", "  #  "),
+    "U": ("#   #", "#   #", "#   #", "#   #", "#   #", "#   #", " ### "),
+    "W": ("#   #", "#   #", "#   #", "# # #", "# # #", "## ##", "#   #"),
+    "Y": ("#   #", "#   #", " # # ", "  #  ", "  #  ", "  #  ", "  #  "),
 }
-_SCENE_WIDTH = 78
-_SCENE_HEIGHT = 18
+_SCENE_WIDTH = 96
+_SCENE_HEIGHT = 21
 _STARS = (
-    (3, 1, "*"), (11, 3, "."), (18, 0, "+"), (23, 4, "*"),
-    (31, 2, "."), (39, 5, "*"), (47, 1, "."), (54, 4, "+"),
-    (72, 0, "*"), (7, 6, "+"), (28, 7, "*"), (50, 7, "."),
+    (4, 1, "*"), (14, 3, "."), (24, 0, "+"), (31, 4, "*"),
+    (42, 2, "."), (51, 5, "*"), (60, 1, "."), (69, 4, "+"),
+    (78, 0, "*"), (7, 7, "+"), (36, 7, "*"), (55, 8, "."),
+    (91, 3, "*"), (20, 6, "."), (73, 7, "+"),
 )
 
 
@@ -111,11 +112,11 @@ def _play_intro(stream: TextIO) -> None:
         _scene_frame("/", "oo"),
         _scene_frame("~", "oo"),
         _scene_frame("\\", "^o^"),
-        _scene_frame("/", "O_O", meteor=(9, 2)),
-        _scene_frame("~", "O_O", meteor=(18, 3)),
-        _scene_frame("\\", "O_O", meteor=(27, 4)),
-        _scene_frame("/", "O_O", meteor=(36, 5)),
-        _scene_frame("~", "O_O", meteor=(45, 6)),
+        _scene_frame("/", "O_O", meteor=(16, 2)),
+        _scene_frame("~", "O_O", meteor=(26, 3)),
+        _scene_frame("\\", "O_O", meteor=(36, 4)),
+        _scene_frame("/", "O_O", meteor=(46, 5)),
+        _scene_frame("~", "O_O", meteor=(56, 6)),
     ]
     stream.write("\x1b[?25l")
     try:
@@ -124,9 +125,12 @@ def _play_intro(stream: TextIO) -> None:
             stream.flush()
             time.sleep(0.16)
         time.sleep(0.25)
-        stream.write("\x1b[2J\x1b[H" + _render_3d_banner() + "\n")
+        banner = _render_3d_banner()
+        banner = banner.replace("#", "\x1b[96m#\x1b[0m")
+        banner = banner.replace(".", "\x1b[90m.\x1b[0m")
+        stream.write("\x1b[2J\x1b[H" + banner + "\n")
         stream.flush()
-        time.sleep(0.45)
+        time.sleep(0.6)
     finally:
         stream.write("\x1b[?25h")
         stream.flush()
@@ -160,22 +164,25 @@ def _scene_frame(
         " '.___.' ",
     )
     for row, text in enumerate(moon):
-        put(62, row, text)
+        put(83, row, text)
 
     cow = (
-        "        (__)",
-        f"        ({eyes})",
-        f"{tail}  /------\\/",
-        "   / |    ||",
-        "  *  /\\---/\\",
-        "     ^^  ^^",
+        "             (__)",
+        f"             ({eyes})",
+        f"{tail}  /----------\\/",
+        "    / |      ||",
+        "   *  /\\-----/\\",
+        "      ^^     ^^",
     )
     for row, text in enumerate(cow):
-        put(13, 9 + row, text)
+        put(30, 9 + row, text)
 
-    put(0, 15, "     ^   ^      ^  ^       ^     ^")
-    put(0, 16, "____/ \\_/ \\____/ \\/ \\_____/ \\___/ \\____")
-    put(0, 17, "  .     .   .      .    .      .      .")
+    put(0, 15, (r"        /\                        " * 3)[:_SCENE_WIDTH])
+    put(0, 16, (r"_______/  \________________________" * 3)[:_SCENE_WIDTH])
+    put(0, 17, (r"  ^   ^    /\   |   ^    ^    |      " * 3)[:_SCENE_WIDTH])
+    put(0, 18, (r"     |  /\     ^    |  /\             " * 3)[:_SCENE_WIDTH])
+    put(0, 19, (r"___/\______/\/\____/\_______/\/\_______" * 3)[:_SCENE_WIDTH])
+    put(0, 20, (" .   .   '   .     .   '   .   .   " * 3)[:_SCENE_WIDTH])
 
     if meteor is not None:
         x, y = meteor
@@ -199,28 +206,27 @@ def _render_3d_banner() -> str:
             border,
             *centered,
             border,
-            "      LOCAL TELEMETRY / LIVE NODE",
+            "             SKY WEATHER OUTPOST",
         ]
     )
 
 
 def _render_3d_line(text: str) -> list[str]:
     face_width = len(text) * 6 - 1
-    canvas = [[" "] * (face_width + 2) for _ in range(7)]
+    canvas = [[" "] * (face_width + 1) for _ in range(8)]
     glyph_positions = []
 
     x = 0
     for char in text:
         if char != " ":
-            for y, row in enumerate(_FONT_5X5[char]):
+            for y, row in enumerate(_FONT_5X7[char]):
                 for column, pixel in enumerate(row):
                     if pixel == "#":
                         glyph_positions.append((x + column, y))
         x += 6
 
     for x, y in glyph_positions:
-        for depth in (1, 2):
-            canvas[y + depth][x + depth] = "."
+        canvas[y + 1][x + 1] = "."
     for x, y in glyph_positions:
         canvas[y][x] = "#"
 
