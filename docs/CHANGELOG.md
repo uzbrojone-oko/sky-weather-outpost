@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- Add `outpost showoff` with an animated ASCII night meadow, cow-and-meteor intro, readable pseudo-3D title, self-check and live weather history demo.
+- Add `outpost showoff` with an animated ASCII night meadow, cow-and-meteor intro, Small Slant title and self-check/history demo.
 - Add JSON output to `outpost weather current` for local readings and the public current API.
 - Expose stale, suspect and invalid current-reading quality flags in the API, CLI and dashboard; suppress dew-point output for invalid measurements.
 - Reject non-finite numeric values from RTL-433 frames instead of storing them.
