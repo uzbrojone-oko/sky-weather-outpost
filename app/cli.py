@@ -24,8 +24,8 @@ from app.doctor import build_doctor_report
 from app.history import HISTORY_PERIODS, history_window
 from app.ingest.replay import replay_jsonl
 from app.ingest.rtl433 import Rtl433FrameProcessor
-from app.status import build_status_report
 from app.showoff import run_showoff
+from app.status import build_status_report
 from app.storage.database import (
     backup_database,
     initialize_database,

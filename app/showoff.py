@@ -132,9 +132,23 @@ def _print_report(report: DoctorReport, stream: TextIO, *, detailed: bool) -> No
     ok_count = sum(check.status == "ok" for check in checks)
     warning_count = sum(check.status == "warning" for check in checks)
     error_count = sum(check.status == "error" for check in checks)
+    warning_label = (
+        "ostrzeżenie"
+        if warning_count == 1
+        else "ostrzeżenia"
+        if 2 <= warning_count <= 4
+        else "ostrzeżeń"
+    )
+    error_label = (
+        "błąd"
+        if error_count == 1
+        else "błędy"
+        if 2 <= error_count <= 4
+        else "błędów"
+    )
     stream.write(
-        f"Self-check: {ok_count} OK · {warning_count} ostrzeżenia · "
-        f"{error_count} błędów\n"
+        f"Self-check: {ok_count} OK · {warning_count} {warning_label} · "
+        f"{error_count} {error_label}\n"
     )
     if detailed:
         symbols = {"ok": "✓", "warning": "!", "error": "✗", "skipped": "–"}
