@@ -6,7 +6,7 @@
 - Expose stale, suspect and invalid current-reading quality flags in the API, CLI and dashboard; suppress dew-point output for invalid measurements.
 - Reject non-finite numeric values from RTL-433 frames instead of storing them.
 - Add a dashboard light/dark theme toggle with system preference and remembered selection.
-- Use a radio-station icon as the dashboard favicon and header mark, with Flaticon attribution.
+- Switch the dashboard to the lighter Flaticon radio-station icon variant.
 - Calculate dew point from normalized temperature and relative humidity for the current-weather API, CLI and dashboard.
 - Add `outpost doctor` checks for configuration, local status, API health and RTL-433 runtime requirements.
 - Allow `outpost status` to fetch the authenticated internal status endpoint using a private token file or environment variable.
