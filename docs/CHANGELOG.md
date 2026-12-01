@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Add JSON output to `outpost weather current` for local readings and the public current API.
 - Expose stale, suspect and invalid current-reading quality flags in the API, CLI and dashboard; suppress dew-point output for invalid measurements.
 - Reject non-finite numeric values from RTL-433 frames instead of storing them.
 - Add a dashboard light/dark theme toggle with system preference and remembered selection.
