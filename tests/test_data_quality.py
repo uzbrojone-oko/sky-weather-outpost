@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.data_quality import READING_STALE_AFTER_SECONDS, assess_reading_quality
+from app.normalizers.rtl433 import FrameError, normalize
 
 
 NOW = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
@@ -143,3 +144,16 @@ def test_flags_keep_all_findings_and_prioritize_invalid_status():
 def test_naive_now_is_rejected():
     with pytest.raises(ValueError, match="timezone-aware"):
         assess_reading_quality(GOOD_MEASUREMENTS, NOW.isoformat(), now=NOW.replace(tzinfo=None))
+
+
+def test_non_finite_source_value_is_rejected():
+    with pytest.raises(FrameError, match="not finite"):
+        normalize(
+            {
+                "model": "Bresser-3CH",
+                "id": 241,
+                "temperature_C": float("nan"),
+            },
+            "Europe/Warsaw",
+            NOW,
+        )
