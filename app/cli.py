@@ -256,6 +256,12 @@ def _build_parser() -> argparse.ArgumentParser:
     current_source = current_parser.add_mutually_exclusive_group()
     current_source.add_argument("--config")
     current_source.add_argument("--url")
+    current_parser.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format (default: text)",
+    )
 
     history_parser = weather_commands.add_parser(
         "history", help="Show aggregated weather history"
@@ -814,6 +820,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     for device in payload["devices"]
                     if device["type"] == "weather_sensor"
                 ]
+                json_payload = {
+                    **payload,
+                    "devices": readings,
+                }
             else:
                 config = load_config(resolve_config_path(args.config))
                 database_path = Path(config.storage.sqlite_path)
@@ -821,15 +831,62 @@ def main(argv: Sequence[str] | None = None) -> int:
                 site_name = config.site.name
                 timezone = config.site.timezone
                 readings = []
+                json_devices = []
 
                 for device in config.devices:
                     if device.type != "weather_sensor":
                         continue
                     reading = get_latest_reading(database_path, device.key)
-                    if reading is not None:
-                        readings.append(reading)
+                    if reading is None:
+                        continue
+                    readings.append(reading)
 
-            print(_format_current_weather(site_name, timezone, readings), end="")
+                    quality = assess_reading_quality(
+                        reading["measurements"],
+                        reading["received_at"],
+                        measured_at=reading["measured_at"],
+                    )
+                    dew_point = (
+                        None
+                        if quality["status"] == "invalid"
+                        else dew_point_from_measurements(reading["measurements"])
+                    )
+                    derived = {}
+                    if dew_point is not None:
+                        derived["dew_point"] = {
+                            "value": round(dew_point, 1),
+                            "unit": "C",
+                        }
+                    json_devices.append(
+                        {
+                            "key": device.key,
+                            "name": device.name,
+                            "type": device.type,
+                            "measured_at": reading["measured_at"],
+                            "received_at": reading["received_at"],
+                            "measurements": reading["measurements"],
+                            "quality": quality,
+                            "derived": derived,
+                        }
+                    )
+
+                json_payload = {
+                    "site": {
+                        "id": config.site.id,
+                        "name": config.site.name,
+                        "timezone": config.site.timezone,
+                    },
+                    "node": {
+                        "id": config.node.id,
+                        "name": config.node.name or config.site.name,
+                    },
+                    "devices": json_devices,
+                }
+
+            if args.format == "json":
+                print(json.dumps(json_payload, ensure_ascii=False, indent=2))
+            else:
+                print(_format_current_weather(site_name, timezone, readings), end="")
         except (
             ConfigError,
             OSError,
