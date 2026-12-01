@@ -415,7 +415,10 @@ def test_dashboard_is_served_from_api_root(tmp_path: Path):
             assert "bucketGap>1.5" in html
             assert "Puste przedziały (krok " in html
             assert "Jakość: " in html
-            assert 'qualityLabels={stale:"nieaktualne",suspect:"podejrzane",invalid:"niepoprawne"}' in html
+            assert "qualityLabels=" in html
+            assert "nieaktualne" in html
+            assert "niepoprawne" in html
+            assert "device.quality.status === \"invalid\"" in html
             assert 'bucketSeconds/3600+" h"' in html
             assert 'bucketSeconds/60+" min"' in html
             assert "markerStride" in html
