@@ -250,7 +250,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     <span id="batteryStatus" class="battery-unknown">Bateria: —</span>
     <span id="dataStatus">Ostatni pomiar: —</span>
     <span>Ostatnia aktualizacja: <strong id="updatedAt">—</strong></span>
-    <span>Ikona: <a href="https://www.flaticon.com/free-icon/radio-station_4345687?related_id=4345688&amp;origin=search" target="_blank" rel="noopener noreferrer">Radio station — Magnific / Flaticon</a></span>
+    <span>Ikona: <a href="https://www.flaticon.com/free-icon/radio-station_4345688?related_id=4345687&amp;origin=search" target="_blank" rel="noopener noreferrer">Radio station — Magnific / Flaticon</a></span>
   </footer>
 </main>
 <script>
