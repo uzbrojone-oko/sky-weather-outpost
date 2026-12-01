@@ -45,7 +45,7 @@ def test_reading_older_than_freshness_window_is_stale():
         },
         {
             **GOOD_MEASUREMENTS,
-            "temperature": {"value": -55.0, "unit": "C"},
+            "humidity": {"value": 0.0, "unit": "%"},
         },
     ),
 )
