@@ -9,10 +9,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from app.config.models import OutpostConfig
+from app.data_quality import READING_STALE_AFTER_SECONDS
 from app.storage.database import CURRENT_SCHEMA_VERSION
 from app.storage.repository import get_latest_reading
 
-SENSOR_STALE_AFTER_SECONDS = 15 * 60
+SENSOR_STALE_AFTER_SECONDS = READING_STALE_AFTER_SECONDS
 SYSTEMD_UNITS = (
     "sky-weather-outpost-api.service",
     "sky-weather-outpost-ingest.service",
