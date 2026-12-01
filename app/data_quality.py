@@ -7,6 +7,8 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 
 READING_STALE_AFTER_SECONDS = 15 * 60
+
+
 def assess_reading_quality(
     measurements: Mapping[str, Mapping[str, object]],
     received_at: object,
