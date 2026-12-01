@@ -396,7 +396,10 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       return;
     }
     const latestTime=Date.parse(latest);
-    const age=Math.max(0,Date.now()-latestTime);
+    const reportedAge=device.quality&&device.quality.age_seconds;
+    const age=reportedAge!==null&&Number.isFinite(Number(reportedAge))
+      ? Math.max(0,Number(reportedAge))*1000
+      : Math.max(0,Date.now()-latestTime);
     const ageLabel=age<60000?"przed chwilą":age<3600000?Math.floor(age/60000)+" min temu":age<86400000?Math.floor(age/3600000)+" godz. temu":Math.floor(age/86400000)+" dni temu";
     const latestLabel=dateTime(latest,{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
     const points=(historyDevice&&historyDevice.points||[]).map((point)=>Date.parse(point.at)).filter(Number.isFinite).sort((a,b)=>a-b);
