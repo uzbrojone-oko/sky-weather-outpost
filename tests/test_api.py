@@ -77,6 +77,8 @@ def test_public_current_returns_latest_configured_reading(tmp_path: Path):
     assert latest_device["measurements"]["humidity"]["unit"] == "%"
     assert latest_device["derived"]["dew_point"]["unit"] == "C"
     assert latest_device["derived"]["dew_point"]["value"] == 6.4
+    assert latest_device["quality"]["status"] == "stale"
+    assert latest_device["quality"]["flags"] == ["stale"]
 
 
 def test_public_current_returns_empty_devices_before_first_ingest(
@@ -412,6 +414,8 @@ def test_dashboard_is_served_from_api_root(tmp_path: Path):
             assert "Bateria: OK" in html
             assert "bucketGap>1.5" in html
             assert "Puste przedziały (krok " in html
+            assert "Jakość: " in html
+            assert 'qualityLabels={stale:"nieaktualne",suspect:"podejrzane",invalid:"niepoprawne"}' in html
             assert 'bucketSeconds/3600+" h"' in html
             assert 'bucketSeconds/60+" min"' in html
             assert "markerStride" in html
