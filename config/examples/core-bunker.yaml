@@ -10,25 +10,17 @@ node:
 
 modules:
   rtl433:
-    enabled: true
-    mode: mqtt
-    mqtt_topic: rtl_433/+/events
+    enabled: false
+    mode: jsonl_replay
 
   system_metrics:
     enabled: true
     interval_seconds: 60
 
-  allsky:
-    enabled: false
-
 storage:
   sqlite_path: /var/lib/sky-weather-outpost/outpost.sqlite
   backup_max_age_days: 7
   min_free_disk_mb: 1024
-
-archive:
-  nas_enabled: true
-  path: /mnt/nas/outpost
 
 logging:
   level: INFO
