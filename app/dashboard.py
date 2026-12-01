@@ -688,4 +688,3 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 </body>
 </html>
 """
-

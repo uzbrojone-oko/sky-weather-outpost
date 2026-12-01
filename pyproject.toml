@@ -29,4 +29,3 @@ app = ["static/icons/*.png", "static/icons/*.md"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
-

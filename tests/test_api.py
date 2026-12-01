@@ -423,4 +423,3 @@ def test_dashboard_is_served_from_api_root(tmp_path: Path):
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
-

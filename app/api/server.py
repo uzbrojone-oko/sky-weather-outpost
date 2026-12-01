@@ -245,4 +245,3 @@ def create_api_server(
     bind_host = config.api.host if host is None else host
     bind_port = config.api.port if port is None else port
     return ThreadingHTTPServer((bind_host, bind_port), ApiHandler)
-
