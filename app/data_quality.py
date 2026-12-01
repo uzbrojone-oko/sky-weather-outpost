@@ -7,10 +7,6 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 
 READING_STALE_AFTER_SECONDS = 15 * 60
-SUSPECT_TEMPERATURE_MIN_C = -50.0
-SUSPECT_TEMPERATURE_MAX_C = 60.0
-
-
 def assess_reading_quality(
     measurements: Mapping[str, Mapping[str, object]],
     received_at: object,
@@ -20,9 +16,9 @@ def assess_reading_quality(
 ) -> dict[str, object]:
     """Return coarse quality flags without changing or discarding stored data.
 
-    Humidity outside 0–100% is invalid. Values at either boundary and
-    temperatures outside the sensor's broad -50–60 °C operating envelope are
-    marked suspect. A reading becomes stale 15 minutes after receipt.
+    Humidity outside 0–100% is invalid; boundary values and source timestamps
+    more than five minutes in the future are marked suspect. A reading becomes
+    stale 15 minutes after receipt.
     """
     flags: list[str] = []
     current_time = now or datetime.now(UTC)
@@ -92,17 +88,6 @@ def _has_invalid_measurement(measurements: Mapping[str, Mapping[str, object]]) -
 
 
 def _has_suspect_measurement(measurements: Mapping[str, Mapping[str, object]]) -> bool:
-    temperature = measurements.get("temperature")
-    if isinstance(temperature, Mapping):
-        value = temperature.get("value")
-        if (
-            isinstance(value, int | float)
-            and not isinstance(value, bool)
-            and math.isfinite(float(value))
-            and not SUSPECT_TEMPERATURE_MIN_C <= float(value) <= SUSPECT_TEMPERATURE_MAX_C
-        ):
-            return True
-
     humidity = measurements.get("humidity")
     if isinstance(humidity, Mapping):
         value = humidity.get("value")
