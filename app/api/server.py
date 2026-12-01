@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from app.config.models import OutpostConfig
+from app.data_quality import assess_reading_quality
 from app.dashboard import DASHBOARD_HTML
 from app.derived import dew_point_from_measurements
 from app.history import HISTORY_PERIODS, history_window
@@ -197,7 +198,16 @@ def create_api_server(
                 if reading is None:
                     continue
 
-                dew_point = dew_point_from_measurements(reading["measurements"])
+                quality = assess_reading_quality(
+                    reading["measurements"],
+                    reading["received_at"],
+                    measured_at=reading["measured_at"],
+                )
+                dew_point = (
+                    None
+                    if quality["status"] == "invalid"
+                    else dew_point_from_measurements(reading["measurements"])
+                )
                 derived = {}
                 if dew_point is not None:
                     derived["dew_point"] = {
@@ -212,6 +222,7 @@ def create_api_server(
                     "measured_at": reading["measured_at"],
                     "received_at": reading["received_at"],
                     "measurements": reading["measurements"],
+                    "quality": quality,
                     "derived": derived,
                 })
 
