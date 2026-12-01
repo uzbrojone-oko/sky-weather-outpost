@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Add current-reading quality flags for stale, suspect and invalid data, and suppress dew-point output for invalid measurements.
 - Add a dashboard light/dark theme toggle with system preference and remembered selection.
 - Use a city and radio-wave icon as the dashboard favicon and header mark.
 - Calculate dew point from normalized temperature and relative humidity for the current-weather API, CLI and dashboard.
