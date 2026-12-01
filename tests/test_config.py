@@ -17,6 +17,17 @@ def test_load_city_lab_example():
     assert config.devices[0].match.model == "Bresser-3CH"
 
 
+@pytest.mark.parametrize(
+    "example_path",
+    (
+        "config/examples/city-lab.yaml",
+        "config/examples/core-bunker.yaml",
+    ),
+)
+def test_example_configs_are_valid(example_path: str):
+    load_config(Path(example_path))
+
+
 def test_storage_config_defaults_backup_age_limit_to_seven_days():
     config = StorageConfig(sqlite_path="outpost.sqlite")
 
