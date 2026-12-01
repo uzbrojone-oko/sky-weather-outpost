@@ -7,7 +7,7 @@ DASHBOARD_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Sky Weather Outpost</title>
-<link rel="icon" type="image/svg+xml" href="/static/icons/swo.svg">
+<link rel="icon" type="image/png" href="/static/icons/radio-station.png">
 <script>
 (() => {
   let savedTheme = null;
@@ -182,7 +182,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 <main class="shell">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark"><img src="/static/icons/swo.svg" alt=""></span>
+      <span class="brand-mark"><img src="/static/icons/radio-station.png" alt=""></span>
       <span>SKY WEATHER OUTPOST</span>
     </div>
     <div class="topbar-actions">
@@ -250,6 +250,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     <span id="batteryStatus" class="battery-unknown">Bateria: —</span>
     <span id="dataStatus">Ostatni pomiar: —</span>
     <span>Ostatnia aktualizacja: <strong id="updatedAt">—</strong></span>
+    <span>Ikona: <a href="https://www.flaticon.com/free-icon/radio-station_4345687?related_id=4345688&amp;origin=search" target="_blank" rel="noopener noreferrer">Radio station — Magnific / Flaticon</a></span>
   </footer>
 </main>
 <script>
@@ -687,3 +688,4 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 </body>
 </html>
 """
+

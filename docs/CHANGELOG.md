@@ -6,7 +6,7 @@
 - Expose stale, suspect and invalid current-reading quality flags in the API, CLI and dashboard; suppress dew-point output for invalid measurements.
 - Reject non-finite numeric values from RTL-433 frames instead of storing them.
 - Add a dashboard light/dark theme toggle with system preference and remembered selection.
-- Use a weather-and-radio icon as the dashboard favicon and header mark.
+- Use a radio-station icon as the dashboard favicon and header mark, with Flaticon attribution.
 - Calculate dew point from normalized temperature and relative humidity for the current-weather API, CLI and dashboard.
 - Add `outpost doctor` checks for configuration, local status, API health and RTL-433 runtime requirements.
 - Allow `outpost status` to fetch the authenticated internal status endpoint using a private token file or environment variable.
@@ -61,3 +61,4 @@
 - Space chart time labels evenly across the requested period, including when measurements are sparse.
 - Mark Mondays, month starts and year starts on weather charts; show monthly labels in the year view.
 - Break chart lines and min–max ranges where one or more history buckets are missing.
+

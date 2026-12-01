@@ -25,7 +25,8 @@ testpaths = ["tests"]
 line-length = 100
 
 [tool.setuptools.package-data]
-app = ["static/icons/*.svg"]
+app = ["static/icons/*.png", "static/icons/*.md"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
