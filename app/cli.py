@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 from app.api.server import create_api_server
 from app.config.loader import ConfigError, load_config, resolve_config_path
+from app.data_quality import assess_reading_quality
 from app.derived import dew_point_from_measurements
 from app.doctor import build_doctor_report
 from app.history import HISTORY_PERIODS, history_window
@@ -333,7 +334,16 @@ def _format_current_weather(
                 f"Wilgotność: {_format_number(humidity['value'], compact=True)}%"
             )
 
-        dew_point = dew_point_from_measurements(measurements)
+        quality = reading.get("quality") or assess_reading_quality(
+            measurements,
+            reading.get("received_at"),
+            measured_at=reading.get("measured_at"),
+        )
+        dew_point = (
+            None
+            if quality["status"] == "invalid"
+            else dew_point_from_measurements(measurements)
+        )
         if dew_point is not None:
             lines.append(f"Punkt rosy: {_format_number(dew_point)} °C")
 
@@ -342,6 +352,18 @@ def _format_current_weather(
             status = "OK" if float(battery["value"]) >= 1 else "niska"
             lines.append(f"Bateria: {status}")
 
+        quality_labels = {
+            "stale": "nieaktualne",
+            "suspect": "podejrzane",
+            "invalid": "niepoprawne",
+        }
+        quality_flags = quality.get("flags", [])
+        quality_label = (
+            ", ".join(quality_labels.get(flag, flag) for flag in quality_flags)
+            if quality_flags
+            else "OK"
+        )
+        lines.append(f"Jakość: {quality_label}")
         lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"

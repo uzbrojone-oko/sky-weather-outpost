@@ -9,6 +9,7 @@ layers above it.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -110,7 +111,13 @@ def _number(frame: dict[str, Any], key: str) -> float | None:
         return None
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise FrameError(f"Field {key!r} is not a number: {value!r}")
-    return float(value)
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise FrameError(f"Field {key!r} is outside the numeric range") from exc
+    if not math.isfinite(number):
+        raise FrameError(f"Field {key!r} is not finite: {value!r}")
+    return number
 
 
 def _extract_measurements(frame: dict[str, Any]) -> tuple[MeasurementDraft, ...]:
