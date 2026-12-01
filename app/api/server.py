@@ -7,8 +7,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from app.config.models import OutpostConfig
-from app.data_quality import assess_reading_quality
 from app.dashboard import DASHBOARD_HTML
+from app.data_quality import assess_reading_quality
 from app.derived import dew_point_from_measurements
 from app.history import HISTORY_PERIODS, history_window
 from app.status import build_status_report
