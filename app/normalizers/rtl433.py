@@ -9,6 +9,7 @@ layers above it.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -110,6 +111,8 @@ def _number(frame: dict[str, Any], key: str) -> float | None:
         return None
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise FrameError(f"Field {key!r} is not a number: {value!r}")
+    if not math.isfinite(float(value)):
+        raise FrameError(f"Field {key!r} is not finite: {value!r}")
     return float(value)
 
 
