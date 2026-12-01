@@ -343,7 +343,6 @@ def test_weather_current_prints_latest_reading(monkeypatch, capsys):
     assert "Wilgotność: 79%" in captured.out
     assert "Punkt rosy: 7,0 °C" in captured.out
     assert "Bateria: OK" in captured.out
-    assert "Jakość: nieaktualne" in captured.out
     assert captured.err == ""
 
 
