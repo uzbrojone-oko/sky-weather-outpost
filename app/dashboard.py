@@ -354,7 +354,8 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       setBatteryStatus(null);
       return;
     }
-    const measurements = device.measurements || {};
+    const isInvalid = device.quality && device.quality.status === "invalid";
+    const measurements = isInvalid ? {} : (device.measurements || {});
     const at = device.measured_at || device.received_at;
     const when = at ? dateTime(at,{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}) : "—";
     const temperature = measurements.temperature;
@@ -412,7 +413,12 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     const coverageLabel=points.length
       ? "Puste przedziały (krok "+bucketLabel+"): "+missingBuckets
       : "Brak pomiarów w tym okresie";
-    status.textContent="Ostatni pomiar: "+latestLabel+" ("+ageLabel+") · "+coverageLabel;
+    const qualityFlags=device.quality&&Array.isArray(device.quality.flags)?device.quality.flags:[];
+    const qualityLabels={stale:"nieaktualne",suspect:"podejrzane",invalid:"niepoprawne"};
+    const qualityLabel=qualityFlags.length
+      ? qualityFlags.map((flag)=>qualityLabels[flag]||flag).join(", ")
+      : "OK";
+    status.textContent="Ostatni pomiar: "+latestLabel+" ("+ageLabel+") · "+coverageLabel+" · Jakość: "+qualityLabel;
   }
 
   function chart(container, points, metric, unit, bucketSeconds) {
