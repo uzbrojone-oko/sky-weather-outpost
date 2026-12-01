@@ -26,7 +26,7 @@ def run_showoff(
 ) -> int:
     output = stream or sys.stdout
     total_steps = 4 if include_all else 3
-    _print_banner(output)
+    _play_intro(output)
 
     config = _run_step(
         1,
@@ -75,16 +75,155 @@ def run_showoff(
     return 1 if report.exit_code else 0
 
 
-def _print_banner(stream: TextIO) -> None:
-    banner = (
-        "      .--------------------------------------.\n"
-        "      |     S K Y   W E A T H E R            |\n"
-        "      |             O U T P O S T            |\n"
-        "      '--------------------------------------'\n"
-        "               [ local telemetry hub ]\n"
+_FONT_5X5 = {
+    "A": (" ### ", "#   #", "#####", "#   #", "#   #"),
+    "E": ("#####", "#    ", "#### ", "#    ", "#####"),
+    "H": ("#   #", "#   #", "#####", "#   #", "#   #"),
+    "K": ("#   #", "#  # ", "###  ", "#  # ", "#   #"),
+    "O": ("#####", "#   #", "#   #", "#   #", "#####"),
+    "P": ("#### ", "#   #", "#### ", "#    ", "#    "),
+    "R": ("#### ", "#   #", "#### ", "#  # ", "#   #"),
+    "S": ("#####", "#    ", "#####", "    #", "#####"),
+    "T": ("#####", "  #  ", "  #  ", "  #  ", "  #  "),
+    "U": ("#   #", "#   #", "#   #", "#   #", "#####"),
+    "W": ("#   #", "#   #", "# # #", "## ##", "#   #"),
+    "Y": ("#   #", "#   #", " ### ", "  #  ", "  #  "),
+}
+_SCENE_WIDTH = 78
+_SCENE_HEIGHT = 18
+_STARS = (
+    (3, 1, "*"), (11, 3, "."), (18, 0, "+"), (23, 4, "*"),
+    (31, 2, "."), (39, 5, "*"), (47, 1, "."), (54, 4, "+"),
+    (72, 0, "*"), (7, 6, "+"), (28, 7, "*"), (50, 7, "."),
+)
+
+
+def _play_intro(stream: TextIO) -> None:
+    if not stream.isatty():
+        stream.write("\n" + _render_3d_banner() + "\n")
+        stream.flush()
+        return
+
+    frames = [
+        _scene_frame("~", "oo"),
+        _scene_frame("\\", "oo"),
+        _scene_frame("/", "oo"),
+        _scene_frame("~", "oo"),
+        _scene_frame("\\", "^o^"),
+        _scene_frame("/", "O_O", meteor=(9, 2)),
+        _scene_frame("~", "O_O", meteor=(18, 3)),
+        _scene_frame("\\", "O_O", meteor=(27, 4)),
+        _scene_frame("/", "O_O", meteor=(36, 5)),
+        _scene_frame("~", "O_O", meteor=(45, 6)),
+    ]
+    stream.write("\x1b[?25l")
+    try:
+        for frame in frames:
+            stream.write("\x1b[2J\x1b[H" + frame + "\n")
+            stream.flush()
+            time.sleep(0.16)
+        time.sleep(0.25)
+        stream.write("\x1b[2J\x1b[H" + _render_3d_banner() + "\n")
+        stream.flush()
+        time.sleep(0.45)
+    finally:
+        stream.write("\x1b[?25h")
+        stream.flush()
+
+
+def _scene_frame(
+    tail: str,
+    eyes: str,
+    *,
+    meteor: tuple[int, int] | None = None,
+) -> str:
+    canvas = [[" "] * _SCENE_WIDTH for _ in range(_SCENE_HEIGHT)]
+
+    def put(x: int, y: int, text: str) -> None:
+        if not 0 <= y < _SCENE_HEIGHT:
+            return
+        for offset, char in enumerate(text):
+            column = x + offset
+            if 0 <= column < _SCENE_WIDTH:
+                canvas[y][column] = char
+
+    for x, y, star in _STARS:
+        put(x, y, star)
+
+    moon = (
+        "  _..._  ",
+        ".'     '.",
+        "/  . .   \\",
+        "|    )    |",
+        "\\        /",
+        " '.___.' ",
     )
-    stream.write("\n" + banner + "\n")
-    stream.flush()
+    for row, text in enumerate(moon):
+        put(62, row, text)
+
+    cow = (
+        "        (__)",
+        f"        ({eyes})",
+        f"{tail}  /------\\/",
+        "   / |    ||",
+        "  *  /\\---/\\",
+        "     ^^  ^^",
+    )
+    for row, text in enumerate(cow):
+        put(13, 9 + row, text)
+
+    put(0, 15, "     ^   ^      ^  ^       ^     ^")
+    put(0, 16, "____/ \\_/ \\____/ \\/ \\_____/ \\___/ \\____")
+    put(0, 17, "  .     .   .      .    .      .      .")
+
+    if meteor is not None:
+        x, y = meteor
+        put(x - 5, y - 2, "..")
+        put(x - 3, y - 1, r"\\")
+        put(x, y, "*")
+    return "\n".join("".join(row).rstrip() for row in canvas)
+
+
+def _render_3d_banner() -> str:
+    lines = [
+        *_render_3d_line("SKY WEATHER"),
+        "",
+        *_render_3d_line("OUTPOST"),
+    ]
+    width = max(map(len, lines))
+    border = "+" + "-" * (width + 4) + "+"
+    centered = [f"|  {line.center(width)}  |" for line in lines]
+    return "\n".join(
+        [
+            border,
+            *centered,
+            border,
+            "      LOCAL TELEMETRY / LIVE NODE",
+        ]
+    )
+
+
+def _render_3d_line(text: str) -> list[str]:
+    face_width = len(text) * 6 - 1
+    canvas = [[" "] * (face_width + 2) for _ in range(7)]
+    glyph_positions = []
+
+    x = 0
+    for char in text:
+        if char != " ":
+            for y, row in enumerate(_FONT_5X5[char]):
+                for column, pixel in enumerate(row):
+                    if pixel == "#":
+                        glyph_positions.append((x + column, y))
+        x += 6
+
+    for x, y in glyph_positions:
+        for depth in (1, 2):
+            canvas[y + depth][x + depth] = "."
+    for x, y in glyph_positions:
+        canvas[y][x] = "#"
+
+    return ["".join(row).rstrip() for row in canvas]
 
 
 def _run_step(
