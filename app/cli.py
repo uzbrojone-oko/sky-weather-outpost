@@ -25,6 +25,7 @@ from app.history import HISTORY_PERIODS, history_window
 from app.ingest.replay import replay_jsonl
 from app.ingest.rtl433 import Rtl433FrameProcessor
 from app.status import build_status_report
+from app.showoff import run_showoff
 from app.storage.database import (
     backup_database,
     initialize_database,
@@ -159,6 +160,16 @@ class _NoRedirect(HTTPRedirectHandler):
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="outpost")
     commands = parser.add_subparsers(dest="command", required=True)
+
+    showoff_parser = commands.add_parser(
+        "showoff", help="Animated Outpost self-check and live data demo"
+    )
+    showoff_parser.add_argument("--config")
+    showoff_parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Also download and summarize the last 24 hours of history",
+    )
 
     config_parser = commands.add_parser("config", help="Configuration commands")
     config_commands = config_parser.add_subparsers(
@@ -624,6 +635,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         print(f"API: OK · {health_url}")
         return 0
+
+    if args.command == "showoff":
+        try:
+            return run_showoff(
+                resolve_config_path(args.config),
+                include_all=args.all,
+            )
+        except (ConfigError, OSError, ValueError, sqlite3.Error) as exc:
+            print(f"Showoff: ERROR · {exc}", file=sys.stderr)
+            return 2
 
     if args.command == "config" and args.config_command == "validate":
         try:
