@@ -53,6 +53,7 @@
 - Added a terminal history command with local-time bucket summaries for day, week, month and year.
 
 ### Fixed
+- Fix Ruff import and exception types in `outpost showoff` and annotate formatted readings as floats.
 - Give `outpost health` actionable diagnostics when its endpoint is missing, disabled or cannot read SQLite.
 - Show the bucket duration beside the dashboard count of empty history intervals.
 - Show the latest measurement age and count missing history buckets in the dashboard footer.
