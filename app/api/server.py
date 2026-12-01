@@ -15,7 +15,7 @@ from app.status import build_status_report
 from app.storage.database import initialize_database
 from app.storage.repository import get_latest_reading, get_reading_history
 
-CITY_LAB_ICON_PATH = Path(__file__).resolve().parents[1] / "static" / "icons" / "city-lab.png"
+RADIO_STATION_ICON_PATH = Path(__file__).resolve().parents[1] / "static" / "icons" / "radio-station.png"
 
 
 def create_api_server(
@@ -112,7 +112,7 @@ def create_api_server(
                 "/dashboard",
                 "/api/v1/public/current",
                 "/api/v1/public/history",
-                "/static/icons/city-lab.png",
+                "/static/icons/radio-station.png",
             }:
                 self._send_json(404, {"error": "not_found"})
                 return
@@ -121,9 +121,9 @@ def create_api_server(
                 self._send_json(404, {"error": "not_found"})
                 return
 
-            if request.path == "/static/icons/city-lab.png":
+            if request.path == "/static/icons/radio-station.png":
                 try:
-                    icon = CITY_LAB_ICON_PATH.read_bytes()
+                    icon = RADIO_STATION_ICON_PATH.read_bytes()
                 except OSError:
                     self._send_json(404, {"error": "not_found"})
                 else:

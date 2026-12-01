@@ -7,7 +7,7 @@ DASHBOARD_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Sky Weather Outpost</title>
-<link rel="icon" type="image/png" href="/static/icons/city-lab.png">
+<link rel="icon" type="image/png" href="/static/icons/radio-station.png">
 <script>
 (() => {
   let savedTheme = null;
@@ -141,7 +141,7 @@ button{font:inherit}.shell{max-width:1220px;margin:auto;padding:34px 28px 48px}
 .theme-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .theme-toggle span:first-child{font-size:15px;line-height:1}
 .brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.08em;font-size:13px;color:var(--brand-text)}
-.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--brand-bg);color:white;display:grid;place-items:center}.brand-mark img{width:25px;height:25px;object-fit:contain;display:block}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center}.brand-mark img{width:34px;height:34px;object-fit:contain;display:block}
 .brand-mark svg{width:22px;height:22px}.live{display:flex;align-items:center;gap:8px;color:var(--live-text);font-size:13px}
 .pulse{width:8px;height:8px;background:var(--pulse);border-radius:50%;box-shadow:0 0 0 4px var(--pulse-shadow)}
 .heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}
@@ -182,7 +182,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 <main class="shell">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark"><img src="/static/icons/city-lab.png" alt=""></span>
+      <span class="brand-mark"><img src="/static/icons/radio-station.png" alt=""></span>
       <span>SKY WEATHER OUTPOST</span>
     </div>
     <div class="topbar-actions">
@@ -250,7 +250,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     <span id="batteryStatus" class="battery-unknown">Bateria: —</span>
     <span id="dataStatus">Ostatni pomiar: —</span>
     <span>Ostatnia aktualizacja: <strong id="updatedAt">—</strong></span>
-    <span>Ikona: <a href="https://www.flaticon.com/free-icon/city_4638396" target="_blank" rel="noopener noreferrer">City — KP Arts / Flaticon</a></span>
+    <span>Ikona: <a href="https://www.flaticon.com/free-icon/radio-station_4345687?related_id=4345688&amp;origin=search" target="_blank" rel="noopener noreferrer">Radio station — Magnific / Flaticon</a></span>
   </footer>
 </main>
 <script>
