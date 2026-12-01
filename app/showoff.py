@@ -3,10 +3,11 @@ from __future__ import annotations
 import json
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from typing import Callable, TextIO, TypeVar
+from typing import TextIO, TypeVar
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -312,7 +313,7 @@ def _fetch_json(url: str) -> dict[str, object]:
     with urlopen(request, timeout=4) as response:
         payload = json.load(response)
     if not isinstance(payload, dict):
-        raise ValueError(f"API zwróciło nieprawidłowy JSON: {url}")
+        raise TypeError(f"API zwróciło nieprawidłowy JSON: {url}")
     return payload
 
 
@@ -324,7 +325,7 @@ def _print_current(
     site = payload.get("site")
     devices = payload.get("devices")
     if not isinstance(site, dict) or not isinstance(devices, list):
-        raise ValueError("API current zwróciło nieprawidłowy format danych")
+        raise TypeError("API current zwróciło nieprawidłowy format danych")
 
     stream.write(f"\n{site.get('name', config.site.name)}\n")
     weather_devices = [
@@ -366,7 +367,7 @@ def _print_current(
 def _print_history(payload: dict[str, object], stream: TextIO) -> None:
     devices = payload.get("devices")
     if not isinstance(devices, list):
-        raise ValueError("API history zwróciło nieprawidłowy format danych")
+        raise TypeError("API history zwróciło nieprawidłowy format danych")
     point_count = 0
     device_count = 0
     for device in devices:
@@ -383,5 +384,5 @@ def _print_history(payload: dict[str, object], stream: TextIO) -> None:
     stream.flush()
 
 
-def _localized_number(value: int | float) -> str:
+def _localized_number(value: float) -> str:
     return f"{value:.1f}".replace(".", ",")
