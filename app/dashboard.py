@@ -236,14 +236,6 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     </article>
   </section>
 
-  <section class="panel" id="transitPanel" aria-labelledby="transitTitle" hidden>
-    <div class="panel-head">
-      <h2 class="panel-title" id="transitTitle">Ulubione odjazdy</h2>
-      <span class="legend" id="transitUpdatedAt"></span>
-    </div>
-    <div class="transit-board" id="transitBoard" aria-live="polite"></div>
-  </section>
-
   <section class="panel">
     <div class="panel-head">
       <h2 class="panel-title">Temperatura</h2>
@@ -258,6 +250,14 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       <span class="legend"><i style="background:var(--blue)"></i> średnia <span>·</span> zakres min–max</span>
     </div>
     <div class="graph" id="humidityChart" aria-label="Wykres wilgotności"></div>
+  </section>
+
+  <section class="panel" id="transitPanel" aria-labelledby="transitTitle" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title" id="transitTitle">Ulubione odjazdy</h2>
+      <span class="legend" id="transitUpdatedAt"></span>
+    </div>
+    <div class="transit-board" id="transitBoard" aria-live="polite"></div>
   </section>
 
   <footer class="footer">

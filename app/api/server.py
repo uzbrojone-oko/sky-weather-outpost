@@ -14,7 +14,7 @@ from app.history import HISTORY_PERIODS, history_window
 from app.status import build_status_report
 from app.storage.database import initialize_database
 from app.storage.repository import get_latest_reading, get_reading_history
-from app.transit import get_favorite_departures
+from app.transit import get_cached_favorite_departures
 
 RADIO_STATION_ICON_PATH = Path(__file__).resolve().parents[1] / "static" / "icons" / "radio-station.png"
 
@@ -113,7 +113,7 @@ def create_api_server(
                     self._send_json(404, {"error": "not_found"}, no_store=True)
                     return
                 try:
-                    payload = get_favorite_departures(
+                    payload = get_cached_favorite_departures(
                         config.modules.transit,
                         config.site.timezone,
                     )
