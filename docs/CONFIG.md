@@ -80,25 +80,23 @@ node:
 
 modules:
   rtl433:
-    enabled: true
-    mode: mqtt
-    mqtt_topic: rtl_433/+/events
+    enabled: false
+    mode: jsonl_replay
+
+  zigbee2mqtt:
+    enabled: false
+    host: 127.0.0.1
+    port: 1883
+    topic_prefix: zigbee2mqtt
 
   system_metrics:
     enabled: true
     interval_seconds: 60
 
-  allsky:
-    enabled: false
-
 storage:
   sqlite_path: /var/lib/sky-weather-outpost/outpost.sqlite
   backup_max_age_days: 7
   min_free_disk_mb: 1024
-
-archive:
-  nas_enabled: true
-  path: /mnt/nas/outpost
 
 api:
   host: 127.0.0.1
@@ -116,6 +114,46 @@ dashboard:
     - top_night
     - system_status
 ```
+
+## Zigbee2MQTT devices
+
+Zigbee2MQTT connects to the configured MQTT broker. Only device friendly names
+declared in `devices` are ingested; bridge messages and unknown devices are
+ignored. Keep home devices private with `public: false`.
+
+```yaml
+modules:
+  zigbee2mqtt:
+    enabled: true
+    host: 127.0.0.1
+    port: 1883
+    topic_prefix: zigbee2mqtt
+    username: outpost
+    password_env: OUTPOST_MQTT_PASSWORD
+    keepalive_seconds: 60
+    qos: 0
+
+devices:
+  - key: zigbee2mqtt:living-room
+    name: "Living room"
+    type: weather_sensor
+    public: false
+    match:
+      source: zigbee2mqtt
+      friendly_name: living-room
+    metrics:
+      - temperature
+      - humidity
+      - battery
+      - linkquality
+      - battery_ok
+```
+
+Set `OUTPOST_MQTT_PASSWORD` in the service environment rather than putting the
+password in YAML. The adapter stores temperature in °C, humidity and battery
+in percent, link quality as `lqi`, and `battery_low` as the existing boolean
+`battery_ok` metric. If Zigbee2MQTT supplies `last_seen`, it is used as the
+measurement timestamp; otherwise Outpost records the receive time.
 
 `storage.backup_max_age_days` controls when `outpost status` reports an
 existing backup as stale. It defaults to 7 days and must be a positive integer.

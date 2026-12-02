@@ -42,6 +42,20 @@ City Lab only:
 - One-page dashboard.
 - Structured logging.
 
+## Zigbee2MQTT ingest
+
+The Core Bunker can ingest configured Zigbee2MQTT devices from a local MQTT
+broker. Configure the broker under `modules.zigbee2mqtt` and give each device
+its Zigbee2MQTT `friendly_name`; sensor readings are normalized and stored in
+the same SQLite pipeline as RTL-433. Home devices should use `public: false`
+until their dashboard visibility is intentionally configured.
+
+Run the foreground ingester with:
+
+```bash
+outpost zigbee2mqtt ingest --config "$HOME/.config/sky-weather-outpost/core-bunker.yaml"
+```
+
 ## Development setup
 
 On Debian/Ubuntu, install the required development packages:

@@ -41,6 +41,7 @@ class NormalizedFrame:
     received_at: datetime  # UTC
     measurements: tuple[MeasurementDraft, ...]
     raw: dict[str, Any] = field(compare=False)
+    source: str = SOURCE
 
 
 def parse_line(line: str) -> dict[str, Any]:

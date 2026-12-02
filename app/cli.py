@@ -24,6 +24,7 @@ from app.doctor import build_doctor_report
 from app.history import HISTORY_PERIODS, history_window
 from app.ingest.replay import replay_jsonl
 from app.ingest.rtl433 import Rtl433FrameProcessor
+from app.ingest.zigbee2mqtt import create_mqtt_client, run_mqtt_ingest
 from app.showoff import run_showoff
 from app.status import build_status_report
 from app.storage.database import (
@@ -248,6 +249,17 @@ def _build_parser() -> argparse.ArgumentParser:
         "ingest", help="Ingest live RTL-433 JSONL from stdin"
     )
     ingest_parser.add_argument("--config")
+
+    zigbee_parser = commands.add_parser(
+        "zigbee2mqtt", help="Zigbee2MQTT commands"
+    )
+    zigbee_commands = zigbee_parser.add_subparsers(
+        dest="zigbee2mqtt_command", required=True
+    )
+    zigbee_ingest_parser = zigbee_commands.add_parser(
+        "ingest", help="Ingest configured Zigbee2MQTT devices from an MQTT broker"
+    )
+    zigbee_ingest_parser.add_argument("--config")
 
     api_parser = commands.add_parser("api", help="API commands")
     api_commands = api_parser.add_subparsers(
@@ -753,6 +765,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"readings: {reading_count}")
         print(f"metrics: {metric_count}")
         return 130 if interrupted else 0
+
+    if args.command == "zigbee2mqtt" and args.zigbee2mqtt_command == "ingest":
+        try:
+            config = load_config(resolve_config_path(args.config))
+            if not config.modules.zigbee2mqtt.enabled:
+                raise ValueError("modules.zigbee2mqtt.enabled must be true")
+            if not any(
+                device.match.source == "zigbee2mqtt" for device in config.devices
+            ):
+                raise ValueError("No Zigbee2MQTT devices are configured")
+            client = create_mqtt_client(config.modules.zigbee2mqtt, config.node.id)
+            reading_count, metric_count = run_mqtt_ingest(config, client)
+        except (
+            ConfigError,
+            OSError,
+            RuntimeError,
+            ValueError,
+            sqlite3.Error,
+        ) as exc:
+            print(f"Zigbee2MQTT: ERROR · {exc}", file=sys.stderr)
+            return 2
+
+        print("Zigbee2MQTT ingest complete")
+        print(f"readings: {reading_count}")
+        print(f"metrics: {metric_count}")
+        return 0
 
     if args.command == "weather" and args.weather_command == "history":
         try:

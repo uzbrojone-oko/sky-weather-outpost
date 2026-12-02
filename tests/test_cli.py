@@ -4,6 +4,8 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from app.api.server import create_api_server
 from app.cli import main
 from app.config.loader import load_config
@@ -109,6 +111,24 @@ def test_config_validate_reports_invalid_config(tmp_path: Path, capsys):
     assert exit_code == 2
     assert captured.out == ""
     assert "Configuration validation failed" in captured.err
+
+
+def test_zigbee2mqtt_ingest_requires_enabled_module_before_connecting(
+    monkeypatch, capsys
+):
+    config = load_config(Path("config/examples/core-bunker.yaml"))
+    monkeypatch.setattr("app.cli.load_config", lambda _path: config)
+    monkeypatch.setattr(
+        "app.cli.create_mqtt_client",
+        lambda *_args: pytest.fail("MQTT client must not be created"),
+    )
+
+    exit_code = main(["zigbee2mqtt", "ingest"])
+
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert captured.out == ""
+    assert "modules.zigbee2mqtt.enabled must be true" in captured.err
 
 
 def test_rtl433_replay_prints_reading_and_metric_counts(capsys):

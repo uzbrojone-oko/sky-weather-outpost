@@ -15,6 +15,15 @@ def test_load_city_lab_example():
     assert config.node.name == "City Lab"
     assert config.modules.rtl433.enabled is True
     assert config.devices[0].match.model == "Bresser-3CH"
+    assert config.modules.zigbee2mqtt.enabled is False
+
+
+def test_core_bunker_example_has_disabled_local_zigbee2mqtt_input():
+    config = load_config(Path("config/examples/core-bunker.yaml"))
+
+    assert config.modules.zigbee2mqtt.enabled is False
+    assert config.modules.zigbee2mqtt.host == "127.0.0.1"
+    assert config.modules.zigbee2mqtt.port == 1883
 
 
 @pytest.mark.parametrize(
@@ -71,6 +80,27 @@ def test_unknown_field_is_rejected(tmp_path: Path):
     path.write_text(source + "\nunexpected_option: true\n", encoding="utf-8")
 
     with pytest.raises(ConfigError, match="unexpected_option"):
+        load_config(path)
+
+
+def test_zigbee2mqtt_device_match_requires_friendly_name(tmp_path: Path):
+    source = Path("config/examples/core-bunker.yaml").read_text(encoding="utf-8")
+    source = source.replace(
+        "devices: []",
+        """devices:
+  - key: zigbee2mqtt:living-room
+    name: Living room
+    type: weather_sensor
+    public: false
+    match:
+      source: zigbee2mqtt
+    metrics: [temperature, humidity]
+""",
+    )
+    path = tmp_path / "missing-friendly-name.yaml"
+    path.write_text(source, encoding="utf-8")
+
+    with pytest.raises(ConfigError, match="friendly_name"):
         load_config(path)
 
 

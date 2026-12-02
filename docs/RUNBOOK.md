@@ -106,6 +106,30 @@ The command exits `0` when checks pass, `1` when a diagnostic reports a
 warning or error, and `2` when configuration or report generation fails. It
 does not restart services or probe SDR hardware.
 
+## Ingest Zigbee2MQTT measurements
+
+Install the updated package so the MQTT dependency is present:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Set `modules.zigbee2mqtt.enabled: true`, configure the local broker and add
+each sensor by its Zigbee2MQTT friendly name. Keep private home sensors set to
+`public: false`. If the broker requires a password, set `password_env` in YAML
+and provide that environment variable to the shell or systemd service.
+
+Run the ingester in the foreground while commissioning sensors:
+
+```bash
+outpost zigbee2mqtt ingest --config "$HOME/.config/sky-weather-outpost/core-bunker.yaml"
+```
+
+It prints each stored reading to stderr and totals on exit. Stop it with
+Ctrl+C. Malformed or unsupported messages are skipped; SQLite write failures
+stop ingestion with an error. This command is separate from the RTL-433
+systemd service.
+
 ## Dashboard
 
 Open the weather dashboard locally at `http://127.0.0.1:8000/` or from another device on the LAN at `http://<host-ip>:8000/`. It shows the latest reading and temperature and humidity history for the selected period.

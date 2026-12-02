@@ -55,7 +55,7 @@ def store_frame(
             INSERT INTO raw_events (source, device_key, received_at, raw_json)
             VALUES (?, ?, ?, ?)
             """,
-            ("rtl433", frame.device_key, received_at, raw_json),
+            (frame.source, frame.device_key, received_at, raw_json),
         )
         raw_event_id = cursor.lastrowid
 
