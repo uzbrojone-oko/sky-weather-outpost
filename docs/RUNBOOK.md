@@ -106,6 +106,17 @@ The command exits `0` when checks pass, `1` when a diagnostic reports a
 warning or error, and `2` when configuration or report generation fails. It
 does not restart services or probe SDR hardware.
 
+`outpost showoff` runs its self-check against the selected local config and
+fetches measurements from the API host in that config. If the API service was
+started with a different config, pass the service's config to `showoff` too:
+
+```bash
+outpost showoff --all --config "$HOME/.config/sky-weather-outpost/live.yaml"
+```
+
+The summary warns when the API returns weather sensors that are not declared
+in the selected local config.
+
 ## Ingest Zigbee2MQTT measurements
 
 Install the updated package so the MQTT dependency is present:
@@ -118,6 +129,18 @@ Set `modules.zigbee2mqtt.enabled: true`, configure the local broker and add
 each sensor by its Zigbee2MQTT friendly name. Keep private home sensors set to
 `public: false`. If the broker requires a password, set `password_env` in YAML
 and provide that environment variable to the shell or systemd service.
+
+To inspect an example payload without connecting to MQTT or writing to the
+database, run:
+
+```bash
+outpost zigbee2mqtt preview \
+  --topic zigbee2mqtt/living-room \
+  --payload '{"temperature": 21.5, "humidity": 48, "battery": 92, "linkquality": 145}'
+```
+
+The preview works before the device has been added to the config; it will label
+that device as not configured.
 
 Run the ingester in the foreground while commissioning sensors:
 

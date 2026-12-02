@@ -183,6 +183,34 @@ class Zigbee2MqttFrameProcessor:
         return frame
 
 
+def preview_message(
+    config: OutpostConfig,
+    topic: str,
+    payload: str | bytes,
+    *,
+    received_at: datetime | None = None,
+) -> tuple[NormalizedFrame, DeviceConfig | None]:
+    """Normalize one payload against configured devices without MQTT or storage."""
+    frame = normalize_message(
+        topic,
+        payload,
+        topic_prefix=config.modules.zigbee2mqtt.normalized_topic_prefix,
+        site_timezone=config.site.timezone,
+        received_at=received_at or datetime.now(UTC),
+    )
+    if frame is None:
+        raise ValueError(f"Topic is not a Zigbee2MQTT device topic: {topic}")
+    device = next(
+        (
+            item
+            for item in config.devices
+            if item.match.source == SOURCE and item.key == frame.device_key
+        ),
+        None,
+    )
+    return frame, device
+
+
 def create_mqtt_client(config: Zigbee2MqttConfig, node_id: str):
     """Create a Paho MQTT v2 client without exposing passwords in config files."""
     try:

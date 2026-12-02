@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Add `outpost zigbee2mqtt preview` to normalize sample payloads without a broker or database write, and flag likely config mismatches in the `showoff` API summary.
 - Add a Zigbee2MQTT MQTT ingester with configured-device filtering, deduplication and private-by-default example settings.
 - Add `outpost showoff` with an animated ASCII night meadow, cow-and-meteor intro, Small Slant title and self-check/history demo.
 - Add JSON output to `outpost weather current` for local readings and the public current API.
