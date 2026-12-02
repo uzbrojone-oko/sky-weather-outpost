@@ -199,7 +199,18 @@ def _favorite_departures(
     for row in tables["stop_times"]:
         if row.get("trip_id") in trip_rows:
             stop_times_by_trip.setdefault(row["trip_id"], []).append(row)
+    stop_coordinates = {
+        row["stop_id"]: (
+            float(row.get("stop_lat", "0")),
+            float(row.get("stop_lon", "0")),
+        )
+        for row in tables["stops"]
+    }
     for rows in stop_times_by_trip.values():
+        for row in rows:
+            coordinates = stop_coordinates.get(row.get("stop_id", ""))
+            if coordinates is not None:
+                row["_stop_lat_lon"] = coordinates
         rows.sort(key=lambda row: int(row.get("stop_sequence", "0")))
 
     candidates: list[dict[str, object]] = []
@@ -245,7 +256,15 @@ def _favorite_departures(
             "departures": [],
         }
 
-    shapes = _shape_cache(tables)
+    # GTFS contains shapes for every route in the city. Preparing geometry for
+    # all of them made the first CLI request take far too long. Only routes
+    # with a matching live vehicle can use GPS-derived arrivals.
+    shape_ids = {
+        candidate["trip"].get("shape_id", "")
+        for candidate in candidates
+        if str(candidate["trip_id"]) in vehicle_positions
+    }
+    shapes = _shape_cache(tables, shape_ids)
     departures = []
     for candidate in candidates:
         trip_id = str(candidate["trip_id"])
@@ -541,25 +560,22 @@ def _service_datetime(
     return midnight + timedelta(hours=hours, minutes=minutes, seconds=seconds)
 
 
-def _shape_cache(tables: dict[str, list[dict[str, str]]]) -> dict[str, list[tuple[float, float, float]]]:
+def _shape_cache(
+    tables: dict[str, list[dict[str, str]]], shape_ids: set[str]
+) -> dict[str, list[tuple[float, float, float]]]:
+    if not shape_ids:
+        return {}
     grouped: dict[str, list[tuple[int, float, float]]] = {}
-    stops = {
-        row["stop_id"]: (float(row.get("stop_lat", "0")), float(row.get("stop_lon", "0")))
-        for row in tables["stops"]
-    }
-    for stop_time in tables["stop_times"]:
-        stop = stops.get(stop_time.get("stop_id", ""))
-        if stop:
-            stop_time["_stop_lat_lon"] = stop
-
     for row in tables.get("shapes", []):
-        grouped.setdefault(row.get("shape_id", ""), []).append(
-            (
-                int(row.get("shape_pt_sequence", "0")),
-                float(row.get("shape_pt_lat", "0")),
-                float(row.get("shape_pt_lon", "0")),
+        shape_id = row.get("shape_id", "")
+        if shape_id in shape_ids:
+            grouped.setdefault(shape_id, []).append(
+                (
+                    int(row.get("shape_pt_sequence", "0")),
+                    float(row.get("shape_pt_lat", "0")),
+                    float(row.get("shape_pt_lon", "0")),
+                )
             )
-        )
     result: dict[str, list[tuple[float, float, float]]] = {}
     for shape_id, points in grouped.items():
         points.sort(key=lambda point: point[0])
