@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import logging
 import math
 import threading
 import time
@@ -23,6 +24,7 @@ _STATIC_TTL_SECONDS = 6 * 60 * 60
 _REALTIME_MAX_AGE_SECONDS = 120
 _HTTP_TIMEOUT_SECONDS = 4
 _EARTH_RADIUS_METERS = 6_371_000
+_LOGGER = logging.getLogger(__name__)
 
 _FavoriteKey = tuple[tuple[str, str, str, str, str, str | None], ...]
 _DepartureCacheKey = tuple[str, int, _FavoriteKey]
@@ -33,6 +35,8 @@ _static_cache: dict[
 _departures_cache_lock = threading.Lock()
 _departures_cache: dict[_DepartureCacheKey, tuple[float, dict[str, object]]] = {}
 _departures_refreshing: set[_DepartureCacheKey] = set()
+_departures_failures: dict[_DepartureCacheKey, tuple[float, str]] = {}
+_DEPARTURES_RETRY_SECONDS = 15
 
 
 def get_cached_favorite_departures(
