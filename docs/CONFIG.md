@@ -155,6 +155,18 @@ in percent, link quality as `lqi`, and `battery_low` as the existing boolean
 `battery_ok` metric. If Zigbee2MQTT supplies `last_seen`, it is used as the
 measurement timestamp; otherwise Outpost records the receive time.
 
+Before a device is configured or a broker is available, preview a sample
+payload without connecting or writing to SQLite:
+
+```bash
+outpost zigbee2mqtt preview \
+  --topic zigbee2mqtt/living-room \
+  --payload '{"temperature": 21.5, "humidity": 48, "battery": 92, "linkquality": 145}'
+```
+
+The preview reports if the topic's friendly name is not yet declared in the
+selected config.
+
 `storage.backup_max_age_days` controls when `outpost status` reports an
 existing backup as stale. It defaults to 7 days and must be a positive integer.
 `storage.min_free_disk_mb` sets the minimum free space required on the

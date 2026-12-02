@@ -24,7 +24,11 @@ from app.doctor import build_doctor_report
 from app.history import HISTORY_PERIODS, history_window
 from app.ingest.replay import replay_jsonl
 from app.ingest.rtl433 import Rtl433FrameProcessor
-from app.ingest.zigbee2mqtt import create_mqtt_client, run_mqtt_ingest
+from app.ingest.zigbee2mqtt import (
+    create_mqtt_client,
+    preview_message,
+    run_mqtt_ingest,
+)
 from app.showoff import run_showoff
 from app.status import build_status_report
 from app.storage.database import (
@@ -260,6 +264,16 @@ def _build_parser() -> argparse.ArgumentParser:
         "ingest", help="Ingest configured Zigbee2MQTT devices from an MQTT broker"
     )
     zigbee_ingest_parser.add_argument("--config")
+    zigbee_preview_parser = zigbee_commands.add_parser(
+        "preview", help="Preview a Zigbee2MQTT payload without connecting or storing it"
+    )
+    zigbee_preview_parser.add_argument("--config")
+    zigbee_preview_parser.add_argument("--topic", required=True)
+    zigbee_preview_parser.add_argument(
+        "--payload",
+        required=True,
+        help="One Zigbee2MQTT JSON payload",
+    )
 
     api_parser = commands.add_parser("api", help="API commands")
     api_commands = api_parser.add_subparsers(
@@ -765,6 +779,34 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"readings: {reading_count}")
         print(f"metrics: {metric_count}")
         return 130 if interrupted else 0
+
+    if args.command == "zigbee2mqtt" and args.zigbee2mqtt_command == "preview":
+        try:
+            config = load_config(resolve_config_path(args.config))
+            frame, device = preview_message(config, args.topic, args.payload)
+        except (ConfigError, ValueError) as exc:
+            print(f"Zigbee2MQTT preview: ERROR · {exc}", file=sys.stderr)
+            return 2
+
+        timestamp = frame.measured_at or frame.received_at
+        local_time = timestamp.astimezone(ZoneInfo(config.site.timezone))
+        print("Zigbee2MQTT preview: OK · bez połączenia i bez zapisu do bazy")
+        if device is None:
+            print(f"Urządzenie: {frame.device_key} · nie ma go jeszcze w konfiguracji")
+        else:
+            print(f"Urządzenie: {device.name} · {device.key}")
+        print(f"Pomiar: {local_time:%d.%m.%Y %H:%M:%S}")
+        for measurement in frame.measurements:
+            if measurement.unit == "bool":
+                value = "OK" if measurement.value >= 1 else "niska"
+                unit = ""
+            else:
+                value = _format_number(measurement.value)
+                unit = "°C" if measurement.unit == "C" else measurement.unit
+                if unit:
+                    unit = f" {unit}"
+            print(f"  {measurement.metric}: {value}{unit}")
+        return 0
 
     if args.command == "zigbee2mqtt" and args.zigbee2mqtt_command == "ingest":
         try:

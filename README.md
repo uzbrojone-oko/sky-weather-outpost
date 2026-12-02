@@ -56,6 +56,14 @@ Run the foreground ingester with:
 outpost zigbee2mqtt ingest --config "$HOME/.config/sky-weather-outpost/core-bunker.yaml"
 ```
 
+Preview a payload locally without an MQTT broker or database write:
+
+```bash
+outpost zigbee2mqtt preview --config config/examples/core-bunker.yaml \
+  --topic zigbee2mqtt/living-room \
+  --payload '{"temperature": 21.5, "humidity": 48, "battery": 92, "linkquality": 145}'
+```
+
 ## Development setup
 
 On Debian/Ubuntu, install the required development packages:

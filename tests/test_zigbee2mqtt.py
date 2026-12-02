@@ -12,6 +12,7 @@ from app.ingest.zigbee2mqtt import (
     FrameError,
     Zigbee2MqttFrameProcessor,
     normalize_message,
+    preview_message,
     run_mqtt_ingest,
 )
 
@@ -71,6 +72,21 @@ def test_normalize_zigbee2mqtt_accepts_unix_last_seen():
 
     assert frame is not None
     assert frame.measured_at == datetime.fromtimestamp(1796205600, UTC)
+
+
+def test_preview_message_works_before_device_is_added_to_config():
+    config = load_config(Path("config/examples/core-bunker.yaml"))
+
+    frame, device = preview_message(
+        config,
+        "zigbee2mqtt/new-sensor",
+        '{"temperature": 18.5}',
+        received_at=RECEIVED_AT,
+    )
+
+    assert frame.device_key == "zigbee2mqtt:new-sensor"
+    assert frame.measurements[0].value == 18.5
+    assert device is None
 
 
 @pytest.mark.parametrize(

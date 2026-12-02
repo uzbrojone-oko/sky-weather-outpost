@@ -54,6 +54,7 @@ def run_showoff(
         output,
     )
     _print_current(current, config, output)
+    _warn_api_config_mismatch(current, config, output)
 
     if include_all:
         history = _run_step(
@@ -344,6 +345,55 @@ def _print_current(
             )
             fields.append(local_time.strftime("%d.%m %H:%M"))
         stream.write(f"  {name}: {' · '.join(fields) if fields else 'brak danych'}\n")
+    stream.flush()
+
+
+def _warn_api_config_mismatch(
+    payload: dict[str, object],
+    config: OutpostConfig,
+    stream: TextIO,
+) -> None:
+    site = payload.get("site")
+    node = payload.get("node")
+    devices = payload.get("devices")
+    identity_mismatch = (
+        isinstance(site, dict)
+        and site.get("id") != config.site.id
+    ) or (
+        isinstance(node, dict)
+        and node.get("id") != config.node.id
+    )
+
+    configured_keys = {
+        device.key
+        for device in config.devices
+        if device.public and device.type == "weather_sensor"
+    }
+    api_keys = (
+        {
+            device["key"]
+            for device in devices
+            if isinstance(device, dict)
+            and device.get("type") == "weather_sensor"
+            and isinstance(device.get("key"), str)
+        }
+        if isinstance(devices, list)
+        else set()
+    )
+    unexpected_keys = sorted(api_keys - configured_keys)
+
+    if not identity_mismatch and not unexpected_keys:
+        return
+
+    stream.write(
+        "! API i lokalny self-check mogą korzystać z różnych konfiguracji. "
+        "Sprawdź, czy `showoff --config` wskazuje ten sam plik co usługa API.\n"
+    )
+    if unexpected_keys:
+        stream.write(
+            "  Czujniki z API nieobecne w wybranej konfiguracji: "
+            f"{', '.join(unexpected_keys)}\n"
+        )
     stream.flush()
 
 
