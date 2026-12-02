@@ -174,6 +174,13 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .footer{display:flex;justify-content:space-between;gap:12px;color:var(--footer);font-size:12px;padding:10px 3px}
 .footer a{color:inherit;text-underline-offset:2px}.footer a:hover{color:var(--text)}
 .footer strong{color:var(--card-label);font-weight:600}.data-status{color:var(--card-label)}.battery-ok{color:var(--green)}.battery-low{color:var(--battery-low)}.battery-unknown{color:var(--axis)}
+.transit-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.transit-favorite{padding:16px 18px;border:1px solid var(--panel-border);border-radius:13px;background:var(--page-bg)}
+.transit-favorite-title{margin:0 0 12px;font-size:14px;font-weight:700}
+.transit-departure{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.transit-departure:first-child{border-top:0}.transit-time{font-size:20px;font-weight:730;letter-spacing:-.04em;white-space:nowrap}
+.transit-detail{color:var(--muted);font-size:12px;line-height:1.55}.transit-source{color:var(--green);font-weight:650}
+.transit-message{color:var(--muted);font-size:13px;padding:8px 0}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
@@ -229,6 +236,14 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     </article>
   </section>
 
+  <section class="panel" id="transitPanel" aria-labelledby="transitTitle" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title" id="transitTitle">Ulubione odjazdy</h2>
+      <span class="legend" id="transitUpdatedAt"></span>
+    </div>
+    <div class="transit-board" id="transitBoard" aria-live="polite"></div>
+  </section>
+
   <section class="panel">
     <div class="panel-head">
       <h2 class="panel-title">Temperatura</h2>
@@ -262,6 +277,9 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
   let historyData = null;
   let selectedDeviceKey = null;
   let resizeTimer;
+  let transitRequestFailed = false;
+  let transitTimer = null;
+  let transitIntervalSeconds = 20;
 
   const $ = (id) => document.getElementById(id);
   const number = (value) => new Intl.NumberFormat("pl-PL", {maximumFractionDigits:1}).format(value);
@@ -679,9 +697,96 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     }
   }
 
+  function renderTransit(payload) {
+    const panel=$("transitPanel");
+    const board=$("transitBoard");
+    const favorites=payload&&Array.isArray(payload.favorites)?payload.favorites:[];
+    if(!payload||!payload.enabled||!favorites.length){
+      panel.hidden=true;
+      return;
+    }
+    panel.hidden=false;
+    board.replaceChildren();
+    transitIntervalSeconds=Math.max(5,Number(payload.refresh_seconds)||20);
+    if(transitTimer) window.clearInterval(transitTimer);
+    transitTimer=window.setInterval(loadTransit,transitIntervalSeconds*1000);
+    const liveTimestamp=payload.realtime_updated_at?Date.parse(payload.realtime_updated_at):NaN;
+    const liveAge=Number.isFinite(liveTimestamp)?Math.max(0,Date.now()-liveTimestamp):null;
+    const liveLabel=liveAge===null
+      ? "brak danych live · rozkład awaryjny"
+      : liveAge>120000
+        ? "dane live nieaktualne · rozkład awaryjny"
+        : "dane live ZTP: "+dateTime(payload.realtime_updated_at,{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    $("transitUpdatedAt").textContent=liveLabel;
+    favorites.forEach((favorite)=>{
+      const card=document.createElement("article");
+      card.className="transit-favorite";
+      const heading=document.createElement("h3");
+      heading.className="transit-favorite-title";
+      heading.textContent=favorite.name||("Linia "+favorite.route_short_name+" · "+favorite.stop_name);
+      card.appendChild(heading);
+      if(favorite.status!=="ok"||!Array.isArray(favorite.departures)||!favorite.departures.length){
+        const message=document.createElement("div");
+        message.className="transit-message";
+        message.textContent=favorite.message||"Brak dostępnych odjazdów";
+        card.appendChild(message);
+      }else{
+        favorite.departures.forEach((departure)=>{
+          const row=document.createElement("div");
+          row.className="transit-departure";
+          const time=document.createElement("div");
+          time.className="transit-time";
+          time.textContent=dateTime(departure.predicted_at,{hour:"2-digit",minute:"2-digit"});
+          const detail=document.createElement("div");
+          detail.className="transit-detail";
+          const minutes=Number(departure.minutes);
+          const eta=Number.isFinite(minutes)?(minutes===0?"teraz":"za "+minutes+" min"):"";
+          const sourceLabels={vehicle_position:"GPS + rozkład",trip_update:"predykcja live",schedule:"rozkład"};
+          const source=document.createElement("span");
+          source.className="transit-source";
+          source.textContent=sourceLabels[departure.source]||departure.source||"";
+          const scheduled=document.createElement("span");
+          scheduled.textContent=" · rozkład "+dateTime(departure.scheduled_at,{hour:"2-digit",minute:"2-digit"});
+          const delay=Number(departure.delay_seconds)||0;
+          const delayText=document.createElement("span");
+          if(delay>=60) delayText.textContent=" · opóźnienie "+Math.floor(delay/60)+" min";
+          else if(delay<=-60) delayText.textContent=" · przed czasem "+Math.floor(Math.abs(delay)/60)+" min";
+          detail.append(eta?document.createTextNode(eta+" · "):document.createTextNode(""),source,scheduled,delayText);
+          row.append(time,detail);
+          card.appendChild(row);
+        });
+      }
+      board.appendChild(card);
+    });
+  }
+
+  async function loadTransit() {
+    try{
+      const response=await fetch("/api/v1/local/transit/departures",{cache:"no-store"});
+      if(response.status===404){
+        $("transitPanel").hidden=true;
+        return;
+      }
+      if(!response.ok) throw new Error("Serwer nie zwrócił danych o odjazdach");
+      renderTransit(await response.json());
+      transitRequestFailed=false;
+    }catch(_error){
+      if(transitRequestFailed) return;
+      transitRequestFailed=true;
+      const panel=$("transitPanel");
+      panel.hidden=false;
+      $("transitUpdatedAt").textContent="";
+      const message=document.createElement("div");
+      message.className="transit-message";
+      message.textContent="Nie można teraz pobrać danych o odjazdach.";
+      $("transitBoard").replaceChildren(message);
+    }
+  }
+
   $("sensorSelect").addEventListener("change",()=>{selectedDeviceKey=$("sensorSelect").value;render();});
   window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,120);});
   load();
+  loadTransit();
   window.setInterval(load,60000);
 })();
 </script>

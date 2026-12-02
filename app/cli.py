@@ -41,6 +41,7 @@ from app.storage.repository import (
     get_reading_history,
     store_frame,
 )
+from app.transit import get_favorite_departures
 
 
 def _is_secure_status_url(url: str) -> bool:
@@ -273,6 +274,23 @@ def _build_parser() -> argparse.ArgumentParser:
         "--payload",
         required=True,
         help="One Zigbee2MQTT JSON payload",
+    )
+
+    transit_parser = commands.add_parser(
+        "transit", help="Kraków public-transport departures"
+    )
+    transit_commands = transit_parser.add_subparsers(
+        dest="transit_command", required=True
+    )
+    transit_departures_parser = transit_commands.add_parser(
+        "departures", help="Show configured favorite departures"
+    )
+    transit_departures_parser.add_argument("--config")
+    transit_departures_parser.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format (default: text)",
     )
 
     api_parser = commands.add_parser("api", help="API commands")
@@ -832,6 +850,54 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("Zigbee2MQTT ingest complete")
         print(f"readings: {reading_count}")
         print(f"metrics: {metric_count}")
+        return 0
+
+    if args.command == "transit" and args.transit_command == "departures":
+        try:
+            config = load_config(resolve_config_path(args.config))
+            payload = get_favorite_departures(
+                config.modules.transit,
+                config.site.timezone,
+            )
+        except (ConfigError, OSError, RuntimeError, ValueError) as exc:
+            print(f"Transport: ERROR · {exc}", file=sys.stderr)
+            return 2
+
+        if args.format == "json":
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+            return 0
+
+        if not payload.get("enabled"):
+            print("Transport: wyłączony w konfiguracji (modules.transit.enabled)")
+            return 1
+
+        local_zone = ZoneInfo(config.site.timezone)
+        print(f"Odjazdy · {config.site.name}")
+        for favorite in payload.get("favorites", []):
+            print(f"\n{favorite['name']}")
+            if favorite["status"] != "ok":
+                print(f"  {favorite.get('message', 'Brak danych')}")
+                continue
+            for departure in favorite["departures"]:
+                arrival = datetime.fromisoformat(departure["predicted_at"]).astimezone(
+                    local_zone
+                )
+                minutes = departure["minutes"]
+                eta = "teraz" if minutes == 0 else f"za {minutes} min"
+                delay_seconds = departure["delay_seconds"]
+                delay = (
+                    f" · opóźnienie {delay_seconds // 60} min"
+                    if delay_seconds >= 60
+                    else f" · przed czasem {abs(delay_seconds) // 60} min"
+                    if delay_seconds <= -60
+                    else ""
+                )
+                source = {
+                    "vehicle_position": "GPS + rozkład",
+                    "trip_update": "predykcja live",
+                    "schedule": "rozkład",
+                }.get(departure["source"], departure["source"])
+                print(f"  {arrival:%H:%M} ({eta}) · {source}{delay}")
         return 0
 
     if args.command == "weather" and args.weather_command == "history":

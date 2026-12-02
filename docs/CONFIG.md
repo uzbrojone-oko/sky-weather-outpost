@@ -30,6 +30,17 @@ modules:
     enabled: true
     interval_seconds: 60
 
+  transit:
+    enabled: true
+    refresh_seconds: 20
+    favorites:
+      - id: meissnera-128-plaszow
+        name: "128 — Meissnera → Zajezdnia Płaszów"
+        route_short_name: "128"
+        stop_name: "Meissnera"
+        direction: "Zajezdnia Płaszów"
+        stop_code: "590-04"
+
 storage:
   sqlite_path: ./data/outpost.sqlite
   backup_max_age_days: 7
@@ -166,6 +177,38 @@ outpost zigbee2mqtt preview \
 
 The preview reports if the topic's friendly name is not yet declared in the
 selected config.
+
+## Favorite transit departures
+
+The optional `modules.transit` module downloads Kraków static GTFS and
+GTFS-Realtime data from ZTP. It resolves configured favorites by line, stop,
+and destination. When a matching vehicle position and route shape are available,
+the arrival estimate is based on the vehicle's GPS progress along the shape and
+the trip timetable. Otherwise it uses a trip update from GTFS-Realtime, then the
+static timetable. The dashboard labels the source of each estimate. Keep this
+module enabled only in the City Lab configuration if favorite stops should stay
+off the public instance.
+
+```yaml
+modules:
+  transit:
+    enabled: true
+    refresh_seconds: 20
+    favorites:
+      - id: meissnera-128-plaszow
+        name: "128 — Meissnera → Zajezdnia Płaszów"
+        route_short_name: "128"
+        stop_name: "Meissnera"
+        direction: "Zajezdnia Płaszów"
+        stop_code: "590-04"
+```
+
+`stop_code` is optional. When provided, it selects a specific platform where
+the GTFS feed includes stop codes.
+
+Show the configured departures from the CLI with `outpost transit departures`.
+The same data is available to the dashboard from
+`/api/v1/local/transit/departures` when the module is enabled.
 
 `storage.backup_max_age_days` controls when `outpost status` reports an
 existing backup as stale. It defaults to 7 days and must be a positive integer.
