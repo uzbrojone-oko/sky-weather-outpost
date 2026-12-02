@@ -176,10 +176,12 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .footer strong{color:var(--card-label);font-weight:600}.data-status{color:var(--card-label)}.battery-ok{color:var(--green)}.battery-low{color:var(--battery-low)}.battery-unknown{color:var(--axis)}
 .transit-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
 .transit-favorite{padding:16px 18px;border:1px solid var(--panel-border);border-radius:13px;background:var(--page-bg)}
-.transit-favorite-title{margin:0 0 12px;font-size:14px;font-weight:700}
+.transit-favorite-title{display:flex;align-items:baseline;gap:9px;margin:0 0 12px;font-size:14px;font-weight:700}
+.transit-line-number{color:var(--green);font-size:18px;font-weight:800;letter-spacing:-.04em}
 .transit-departure{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .transit-departure:first-child{border-top:0}.transit-time{font-size:20px;font-weight:730;letter-spacing:-.04em;white-space:nowrap}
 .transit-detail{color:var(--muted);font-size:12px;line-height:1.55}.transit-source{color:var(--green);font-weight:650}
+.transit-delay{color:var(--text);font-weight:750}
 .transit-message{color:var(--muted);font-size:13px;padding:8px 0}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
@@ -723,7 +725,20 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       card.className="transit-favorite";
       const heading=document.createElement("h3");
       heading.className="transit-favorite-title";
-      heading.textContent=favorite.name||("Linia "+favorite.route_short_name+" · "+favorite.stop_name);
+      const routeNumber=String(favorite.route_short_name||"");
+      const displayName=favorite.name||[favorite.stop_name,favorite.direction].filter(Boolean).join(" → ");
+      if(routeNumber){
+        const line=document.createElement("span");
+        line.className="transit-line-number";
+        line.textContent=routeNumber;
+        const routeName=document.createElement("span");
+        routeName.textContent=displayName.startsWith(routeNumber)
+          ? displayName.slice(routeNumber.length).replace(/^\\s*[—–-]\\s*/,"")
+          : displayName;
+        heading.append(line,routeName);
+      }else{
+        heading.textContent=displayName;
+      }
       card.appendChild(heading);
       if(favorite.status!=="ok"||!Array.isArray(favorite.departures)||!favorite.departures.length){
         const message=document.createElement("div");
@@ -749,8 +764,13 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
           scheduled.textContent=" · rozkład "+dateTime(departure.scheduled_at,{hour:"2-digit",minute:"2-digit"});
           const delay=Number(departure.delay_seconds)||0;
           const delayText=document.createElement("span");
-          if(delay>=60) delayText.textContent=" · opóźnienie "+Math.floor(delay/60)+" min";
-          else if(delay<=-60) delayText.textContent=" · przed czasem "+Math.floor(Math.abs(delay)/60)+" min";
+          if(delay>=60){
+            delayText.className="transit-delay";
+            delayText.textContent=" · opóźnienie "+Math.floor(delay/60)+" min";
+          }else if(delay<=-60){
+            delayText.className="transit-delay";
+            delayText.textContent=" · przed czasem "+Math.floor(Math.abs(delay)/60)+" min";
+          }
           detail.append(eta?document.createTextNode(eta+" · "):document.createTextNode(""),source,scheduled,delayText);
           row.append(time,detail);
           card.appendChild(row);
