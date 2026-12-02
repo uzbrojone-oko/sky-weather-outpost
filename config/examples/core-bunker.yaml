@@ -13,6 +13,12 @@ modules:
     enabled: false
     mode: jsonl_replay
 
+  zigbee2mqtt:
+    enabled: false
+    host: 127.0.0.1
+    port: 1883
+    topic_prefix: zigbee2mqtt
+
   system_metrics:
     enabled: true
     interval_seconds: 60
@@ -32,21 +38,34 @@ api:
   public_enabled: true
   internal_enabled: true
 
-# Planned Core Bunker integrations. Uncomment/configure when these features are
-# implemented by Outpost: MQTT input, Allsky and NAS archiving.
+# Planned Core Bunker integrations. Configure Zigbee devices after installing
+# Zigbee2MQTT and learning their friendly names from its MQTT topics.
 #
 # modules:
-#   rtl433:
+#   zigbee2mqtt:
 #     enabled: true
-#     mode: mqtt
-#     mqtt_topic: rtl_433/+/events
+#     host: 127.0.0.1
+#     port: 1883
+#     topic_prefix: zigbee2mqtt
+#     username: outpost
+#     password_env: OUTPOST_MQTT_PASSWORD
+#
+# devices:
+#   - key: zigbee2mqtt:living-room
+#     name: "Living room"
+#     type: weather_sensor
+#     public: false
+#     match:
+#       source: zigbee2mqtt
+#       friendly_name: living-room
+#     metrics:
+#       - temperature
+#       - humidity
+#       - battery
+#       - linkquality
 #
 #   allsky:
 #     enabled: false
-#
-# archive:
-#   nas_enabled: true
-#   path: /mnt/nas/outpost
 
 devices: []
 

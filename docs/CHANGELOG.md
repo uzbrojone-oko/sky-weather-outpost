@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Add a Zigbee2MQTT MQTT ingester with configured-device filtering, deduplication and private-by-default example settings.
 - Add `outpost showoff` with an animated ASCII night meadow, cow-and-meteor intro, Small Slant title and self-check/history demo.
 - Add JSON output to `outpost weather current` for local readings and the public current API.
 - Expose stale, suspect and invalid current-reading quality flags in the API, CLI and dashboard; suppress dew-point output for invalid measurements.
