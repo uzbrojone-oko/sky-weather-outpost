@@ -8,6 +8,7 @@ import math
 import threading
 import time
 import zipfile
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
@@ -23,16 +24,15 @@ _REALTIME_MAX_AGE_SECONDS = 120
 _HTTP_TIMEOUT_SECONDS = 4
 _EARTH_RADIUS_METERS = 6_371_000
 
+_FavoriteKey = tuple[tuple[str, str, str, str, str, str | None], ...]
+_DepartureCacheKey = tuple[str, int, _FavoriteKey]
 _cache_lock = threading.Lock()
-_static_cache: tuple[float, dict[str, list[dict[str, str]]]] | None = None
-_departures_cache_lock = threading.Lock()
-_departures_cache: dict[
-    tuple[str, int, tuple[tuple[str, str, str, str, str, str | None], ...]],
-    tuple[float, dict[str, object]],
+_static_cache: dict[
+    _FavoriteKey, tuple[float, dict[str, list[dict[str, str]]]]
 ] = {}
-_departures_refreshing: set[
-    tuple[str, int, tuple[tuple[str, str, str, str, str, str | None], ...]]
-] = set()
+_departures_cache_lock = threading.Lock()
+_departures_cache: dict[_DepartureCacheKey, tuple[float, dict[str, object]]] = {}
+_departures_refreshing: set[_DepartureCacheKey] = set()
 
 
 def get_cached_favorite_departures(
@@ -43,17 +43,7 @@ def get_cached_favorite_departures(
     if not config.enabled or not config.favorites:
         return get_favorite_departures(config, timezone)
 
-    favorites_key = tuple(
-        (
-            favorite.id,
-            favorite.name,
-            favorite.route_short_name,
-            favorite.stop_name,
-            favorite.direction,
-            favorite.stop_code,
-        )
-        for favorite in config.favorites
-    )
+    favorites_key = _favorite_cache_key(config.favorites)
     cache_key = (timezone, config.refresh_seconds, favorites_key)
     cache_ttl = max(30, config.refresh_seconds)
 
@@ -80,8 +70,22 @@ def get_cached_favorite_departures(
         return payload
 
 
+def _favorite_cache_key(favorites: list[TransitFavoriteConfig]) -> _FavoriteKey:
+    return tuple(
+        (
+            favorite.id,
+            favorite.name,
+            favorite.route_short_name,
+            favorite.stop_name,
+            favorite.direction,
+            favorite.stop_code,
+        )
+        for favorite in favorites
+    )
+
+
 def _refresh_departures_cache(
-    cache_key: tuple[str, int, tuple[tuple[str, str, str, str, str, str | None], ...]],
+    cache_key: _DepartureCacheKey,
     config: TransitConfig,
     timezone: str,
 ) -> None:
@@ -118,7 +122,7 @@ def get_favorite_departures(
     if current_time.tzinfo is None or current_time.utcoffset() is None:
         raise ValueError("Transit request time must include a timezone")
     local_now = current_time.astimezone(ZoneInfo(timezone))
-    tables = _load_static_feed()
+    tables = _load_static_feed(config.favorites)
     trip_updates, trip_update_time = _load_realtime_feed(_TRIP_UPDATES_URL)
     vehicle_positions, vehicle_position_time = _load_realtime_feed(
         _VEHICLE_POSITIONS_URL
@@ -151,45 +155,121 @@ def get_favorite_departures(
     }
 
 
-def _load_static_feed() -> dict[str, list[dict[str, str]]]:
-    global _static_cache
-    now = time.monotonic()
+def _load_static_feed(
+    favorites: list[TransitFavoriteConfig],
+) -> dict[str, list[dict[str, str]]]:
+    favorite_key = _favorite_cache_key(favorites)
     with _cache_lock:
-        if _static_cache and now - _static_cache[0] < _STATIC_TTL_SECONDS:
-            return _static_cache[1]
+        now = time.monotonic()
+        cached = _static_cache.get(favorite_key)
+        if cached and now - cached[0] < _STATIC_TTL_SECONDS:
+            return cached[1]
 
+        try:
+            with urlopen(_STATIC_URL, timeout=_HTTP_TIMEOUT_SECONDS) as response:
+                archive_bytes = response.read()
+        except OSError:
+            if cached:
+                return cached[1]
+            raise
+
+        requested_routes = {
+            _normalize(favorite.route_short_name) for favorite in favorites
+        }
+        with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+            filenames = set(archive.namelist())
+            required = {"routes.txt", "trips.txt", "stops.txt", "stop_times.txt"}
+            missing = sorted(required - filenames)
+            if missing:
+                raise ValueError(
+                    "GTFS ZTP: brakuje wymaganych tabel: "
+                    + ", ".join(name.removesuffix(".txt") for name in missing)
+                )
+
+            routes = _select_gtfs_rows(
+                archive,
+                "routes.txt",
+                lambda row: _normalize(row.get("route_short_name", ""))
+                in requested_routes,
+            )
+            route_names = {
+                row["route_id"]: _normalize(row.get("route_short_name", ""))
+                for row in routes
+            }
+            requested_directions = {
+                (_normalize(favorite.route_short_name), favorite.direction)
+                for favorite in favorites
+            }
+            trips = _select_gtfs_rows(
+                archive,
+                "trips.txt",
+                lambda row: (
+                    (route_name := route_names.get(row.get("route_id", "")))
+                    is not None
+                    and any(
+                        route_name == _normalize(route_name_wanted)
+                        and _contains_normalized(row.get("trip_headsign", ""), direction)
+                        for route_name_wanted, direction in requested_directions
+                    )
+                ),
+            )
+            trip_ids = {row["trip_id"] for row in trips}
+            stop_times = _select_gtfs_rows(
+                archive,
+                "stop_times.txt",
+                lambda row: row.get("trip_id", "") in trip_ids,
+            )
+            stop_ids = {row["stop_id"] for row in stop_times}
+            stops = _select_gtfs_rows(
+                archive,
+                "stops.txt",
+                lambda row: row.get("stop_id", "") in stop_ids,
+            )
+            service_ids = {row.get("service_id", "") for row in trips}
+            calendar = _select_gtfs_rows(
+                archive,
+                "calendar.txt",
+                lambda row: row.get("service_id", "") in service_ids,
+            )
+            calendar_dates = _select_gtfs_rows(
+                archive,
+                "calendar_dates.txt",
+                lambda row: row.get("service_id", "") in service_ids,
+            )
+            shape_ids = {row.get("shape_id", "") for row in trips}
+            shapes = _select_gtfs_rows(
+                archive,
+                "shapes.txt",
+                lambda row: row.get("shape_id", "") in shape_ids,
+            )
+
+        tables = {
+            "routes": routes,
+            "trips": trips,
+            "stops": stops,
+            "stop_times": stop_times,
+            "calendar": calendar,
+            "calendar_dates": calendar_dates,
+            "shapes": shapes,
+        }
+        _static_cache[favorite_key] = (time.monotonic(), tables)
+        while len(_static_cache) > 4:
+            oldest_key = min(_static_cache, key=lambda key: _static_cache[key][0])
+            del _static_cache[oldest_key]
+        return tables
+
+
+def _select_gtfs_rows(
+    archive: zipfile.ZipFile,
+    filename: str,
+    predicate: Callable[[dict[str, str]], bool],
+) -> list[dict[str, str]]:
     try:
-        with urlopen(_STATIC_URL, timeout=_HTTP_TIMEOUT_SECONDS) as response:
-            archive_bytes = response.read()
-    except OSError:
-        with _cache_lock:
-            if _static_cache:
-                return _static_cache[1]
-        raise
-    tables: dict[str, list[dict[str, str]]] = {}
-    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
-        for filename in (
-            "routes.txt",
-            "trips.txt",
-            "stops.txt",
-            "stop_times.txt",
-            "calendar.txt",
-            "calendar_dates.txt",
-            "shapes.txt",
-        ):
-            try:
-                content = archive.read(filename).decode("utf-8-sig")
-            except KeyError:
-                continue
-            tables[filename.removesuffix(".txt")] = list(csv.DictReader(io.StringIO(content)))
-
-    required = {"routes", "trips", "stops", "stop_times"}
-    if not required.issubset(tables):
-        missing = ", ".join(sorted(required - tables.keys()))
-        raise ValueError(f"GTFS ZTP: brakuje wymaganych tabel: {missing}")
-    with _cache_lock:
-        _static_cache = (time.monotonic(), tables)
-    return tables
+        member = archive.open(filename)
+    except KeyError:
+        return []
+    with io.TextIOWrapper(member, encoding="utf-8-sig", newline="") as text:
+        return [row for row in csv.DictReader(text) if predicate(row)]
 
 
 def _load_realtime_feed(url: str) -> tuple[dict[str, object], datetime | None]:
