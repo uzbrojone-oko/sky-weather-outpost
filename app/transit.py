@@ -39,7 +39,7 @@ def get_cached_favorite_departures(
     config: TransitConfig,
     timezone: str,
 ) -> dict[str, object]:
-    """Serve recent transit data immediately and refresh stale data in background."""
+    """Return cached data immediately; populate a cold cache in the background."""
     if not config.enabled or not config.favorites:
         return get_favorite_departures(config, timezone)
 
@@ -53,23 +53,75 @@ def get_cached_favorite_departures(
             cached_at, payload = cached
             if time.monotonic() - cached_at < cache_ttl:
                 return payload
-            if cache_key not in _departures_refreshing:
-                _departures_refreshing.add(cache_key)
-                threading.Thread(
-                    target=_refresh_departures_cache,
-                    args=(cache_key, config, timezone),
-                    daemon=True,
-                    name="outpost-transit-refresh",
-                ).start()
+            if cache_key not in _departures_refreshing and not _retry_delayed(cache_key):
+                _start_departures_refresh(cache_key, config, timezone)
             return payload
 
-        # Serialize the cold start so concurrent dashboard requests do not all
-        # download and parse the same GTFS feeds at once.
-        payload = get_favorite_departures(config, timezone)
-        _departures_cache[cache_key] = (time.monotonic(), payload)
-        return payload
+        failure = _departures_failures.get(cache_key)
+        if failure and time.monotonic() - failure[0] < _DEPARTURES_RETRY_SECONDS:
+            return _departures_unavailable_payload(config)
+        if cache_key not in _departures_refreshing:
+            _start_departures_refresh(cache_key, config, timezone)
+        return _departures_loading_payload(config)
 
 
+def _retry_delayed(cache_key: _DepartureCacheKey) -> bool:
+    failure = _departures_failures.get(cache_key)
+    return bool(
+        failure and time.monotonic() - failure[0] < _DEPARTURES_RETRY_SECONDS
+    )
+
+
+def _start_departures_refresh(
+    cache_key: _DepartureCacheKey,
+    config: TransitConfig,
+    timezone: str,
+) -> None:
+    _departures_refreshing.add(cache_key)
+    threading.Thread(
+        target=_refresh_departures_cache,
+        args=(cache_key, config, timezone),
+        daemon=True,
+        name="outpost-transit-refresh",
+    ).start()
+
+
+def _departures_loading_payload(config: TransitConfig) -> dict[str, object]:
+    return _departures_placeholder_payload(config, "loading", "Pobieranie odjazdów…")
+
+
+def _departures_unavailable_payload(config: TransitConfig) -> dict[str, object]:
+    return _departures_placeholder_payload(
+        config,
+        "error",
+        "Dane o odjazdach są chwilowo niedostępne. Ponowię próbę za moment.",
+    )
+
+
+def _departures_placeholder_payload(
+    config: TransitConfig,
+    status: str,
+    message: str,
+) -> dict[str, object]:
+    return {
+        "enabled": True,
+        "refresh_seconds": config.refresh_seconds,
+        "refreshed_at": None,
+        "realtime_updated_at": None,
+        "favorites": [
+            {
+                "id": favorite.id,
+                "name": favorite.name,
+                "route_short_name": favorite.route_short_name,
+                "stop_name": favorite.stop_name,
+                "direction": favorite.direction,
+                "status": status,
+                "message": message,
+                "departures": [],
+            }
+            for favorite in config.favorites
+        ],
+    }
 def _favorite_cache_key(favorites: list[TransitFavoriteConfig]) -> _FavoriteKey:
     return tuple(
         (
@@ -91,11 +143,14 @@ def _refresh_departures_cache(
 ) -> None:
     try:
         payload = get_favorite_departures(config, timezone)
-    except (OSError, RuntimeError, ValueError):
+    except Exception:
+        _LOGGER.exception("Could not refresh transit departures cache")
+        with _departures_cache_lock:
+            _departures_failures[cache_key] = (time.monotonic(), "unavailable")
         return
     else:
         with _departures_cache_lock:
-            _departures_cache[cache_key] = (time.monotonic(), payload)
+            _departures_cache[cache_key] = (time.monotonic(), payload)\n            _departures_failures.pop(cache_key, None)
     finally:
         with _departures_cache_lock:
             _departures_refreshing.discard(cache_key)

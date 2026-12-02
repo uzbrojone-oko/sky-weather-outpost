@@ -710,11 +710,14 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     panel.hidden=false;
     board.replaceChildren();
     transitIntervalSeconds=Math.max(5,Number(payload.refresh_seconds)||20);
+    const loading=favorites.some((favorite)=>favorite.status==="loading");
     if(transitTimer) window.clearInterval(transitTimer);
-    transitTimer=window.setInterval(loadTransit,transitIntervalSeconds*1000);
+    transitTimer=window.setInterval(loadTransit,(loading?3:transitIntervalSeconds)*1000);
     const liveTimestamp=payload.realtime_updated_at?Date.parse(payload.realtime_updated_at):NaN;
     const liveAge=Number.isFinite(liveTimestamp)?Math.max(0,Date.now()-liveTimestamp):null;
-    const liveLabel=liveAge===null
+    const liveLabel=loading
+      ? "pobieranie odjazdów…"
+      : liveAge===null
       ? "brak danych live · rozkład awaryjny"
       : liveAge>120000
         ? "dane live nieaktualne · rozkład awaryjny"
