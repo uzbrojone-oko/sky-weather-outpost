@@ -733,7 +733,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         line.textContent=routeNumber;
         const routeName=document.createElement("span");
         routeName.textContent=displayName.startsWith(routeNumber)
-          ? displayName.slice(routeNumber.length).replace(/^\\s*[—–-]\\s*/,"")
+          ? displayName.slice(routeNumber.length).replace(/^\s*[—–-]\s*/,"")
           : displayName;
         heading.append(line,routeName);
       }else{
