@@ -150,7 +150,8 @@ def _refresh_departures_cache(
         return
     else:
         with _departures_cache_lock:
-            _departures_cache[cache_key] = (time.monotonic(), payload)\n            _departures_failures.pop(cache_key, None)
+            _departures_cache[cache_key] = (time.monotonic(), payload)
+            _departures_failures.pop(cache_key, None)
     finally:
         with _departures_cache_lock:
             _departures_refreshing.discard(cache_key)
