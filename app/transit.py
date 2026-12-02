@@ -25,6 +25,76 @@ _EARTH_RADIUS_METERS = 6_371_000
 
 _cache_lock = threading.Lock()
 _static_cache: tuple[float, dict[str, list[dict[str, str]]]] | None = None
+_departures_cache_lock = threading.Lock()
+_departures_cache: dict[
+    tuple[str, int, tuple[tuple[str, str, str, str, str, str | None], ...]],
+    tuple[float, dict[str, object]],
+] = {}
+_departures_refreshing: set[
+    tuple[str, int, tuple[tuple[str, str, str, str, str, str | None], ...]]
+] = set()
+
+
+def get_cached_favorite_departures(
+    config: TransitConfig,
+    timezone: str,
+) -> dict[str, object]:
+    """Serve recent transit data immediately and refresh stale data in background."""
+    if not config.enabled or not config.favorites:
+        return get_favorite_departures(config, timezone)
+
+    favorites_key = tuple(
+        (
+            favorite.id,
+            favorite.name,
+            favorite.route_short_name,
+            favorite.stop_name,
+            favorite.direction,
+            favorite.stop_code,
+        )
+        for favorite in config.favorites
+    )
+    cache_key = (timezone, config.refresh_seconds, favorites_key)
+    cache_ttl = max(30, config.refresh_seconds)
+
+    with _departures_cache_lock:
+        cached = _departures_cache.get(cache_key)
+        if cached is not None:
+            cached_at, payload = cached
+            if time.monotonic() - cached_at < cache_ttl:
+                return payload
+            if cache_key not in _departures_refreshing:
+                _departures_refreshing.add(cache_key)
+                threading.Thread(
+                    target=_refresh_departures_cache,
+                    args=(cache_key, config, timezone),
+                    daemon=True,
+                    name="outpost-transit-refresh",
+                ).start()
+            return payload
+
+        # Serialize the cold start so concurrent dashboard requests do not all
+        # download and parse the same GTFS feeds at once.
+        payload = get_favorite_departures(config, timezone)
+        _departures_cache[cache_key] = (time.monotonic(), payload)
+        return payload
+
+
+def _refresh_departures_cache(
+    cache_key: tuple[str, int, tuple[tuple[str, str, str, str, str, str | None], ...]],
+    config: TransitConfig,
+    timezone: str,
+) -> None:
+    try:
+        payload = get_favorite_departures(config, timezone)
+    except (OSError, RuntimeError, ValueError):
+        return
+    else:
+        with _departures_cache_lock:
+            _departures_cache[cache_key] = (time.monotonic(), payload)
+    finally:
+        with _departures_cache_lock:
+            _departures_refreshing.discard(cache_key)
 
 
 def get_favorite_departures(
