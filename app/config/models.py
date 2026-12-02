@@ -49,6 +49,21 @@ class Zigbee2MqttConfig(ConfigModel):
         return self.topic_prefix.strip("/")
 
 
+class TransitFavoriteConfig(ConfigModel):
+    id: str
+    name: str
+    route_short_name: str
+    stop_name: str
+    direction: str
+    stop_code: str | None = None
+
+
+class TransitConfig(ConfigModel):
+    enabled: bool = False
+    refresh_seconds: int = Field(default=20, ge=5, le=300)
+    favorites: list[TransitFavoriteConfig] = Field(default_factory=list)
+
+
 class SystemMetricsConfig(ConfigModel):
     enabled: bool
     interval_seconds: int = Field(gt=0)
@@ -58,6 +73,7 @@ class ModulesConfig(ConfigModel):
     rtl433: Rtl433Config
     system_metrics: SystemMetricsConfig
     zigbee2mqtt: Zigbee2MqttConfig = Field(default_factory=Zigbee2MqttConfig)
+    transit: TransitConfig = Field(default_factory=TransitConfig)
 
 
 class StorageConfig(ConfigModel):

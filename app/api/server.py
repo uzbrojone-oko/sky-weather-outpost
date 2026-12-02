@@ -14,6 +14,7 @@ from app.history import HISTORY_PERIODS, history_window
 from app.status import build_status_report
 from app.storage.database import initialize_database
 from app.storage.repository import get_latest_reading, get_reading_history
+from app.transit import get_favorite_departures
 
 RADIO_STATION_ICON_PATH = Path(__file__).resolve().parents[1] / "static" / "icons" / "radio-station.png"
 
@@ -105,6 +106,25 @@ def create_api_server(
 
                 report = build_status_report(config)
                 self._send_json(200, report.as_dict(), no_store=True)
+                return
+
+            if request.path == "/api/v1/local/transit/departures":
+                if not config.modules.transit.enabled:
+                    self._send_json(404, {"error": "not_found"}, no_store=True)
+                    return
+                try:
+                    payload = get_favorite_departures(
+                        config.modules.transit,
+                        config.site.timezone,
+                    )
+                except (OSError, RuntimeError, ValueError) as exc:
+                    self._send_json(
+                        503,
+                        {"error": "transit_unavailable", "message": str(exc)},
+                        no_store=True,
+                    )
+                else:
+                    self._send_json(200, payload, no_store=True)
                 return
 
             if request.path not in {

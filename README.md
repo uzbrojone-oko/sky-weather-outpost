@@ -64,6 +64,15 @@ outpost zigbee2mqtt preview --config config/examples/core-bunker.yaml \
   --payload '{"temperature": 21.5, "humidity": 48, "battery": 92, "linkquality": 145}'
 ```
 
+City Lab can also show configured favorite Kraków departures in its dashboard
+and CLI. The first example favorite is line 128 from Meissnera toward Zajezdnia
+Płaszów; configure it under `modules.transit` in `config/examples/city-lab.yaml`.
+Check it with:
+
+```bash
+outpost transit departures
+```
+
 ## Development setup
 
 On Debian/Ubuntu, install the required development packages:
