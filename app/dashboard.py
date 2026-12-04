@@ -785,9 +785,12 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
           detail.append(eta?document.createTextNode(eta+" · "):document.createTextNode(""),source,scheduled,delayText);
           const departureTimestamp=Date.parse(departure.predicted_at);
           const minutesUntilDeparture=(departureTimestamp-now)/60000;
-          if(index===nextDepartureIndex&&Number.isFinite(leaveEarlyMinutes)&&Number.isFinite(leaveReminderWindowMinutes)&&Number.isFinite(leaveReminderCutoffMinutes)&&Number.isFinite(leaveLuckWindowMinutes)&&minutesUntilDeparture>=leaveReminderCutoffMinutes&&minutesUntilDeparture<=leaveEarlyMinutes+leaveReminderWindowMinutes){
+          if(index===nextDepartureIndex&&Number.isFinite(leaveEarlyMinutes)&&Number.isFinite(leaveReminderWindowMinutes)&&Number.isFinite(leaveReminderCutoffMinutes)&&Number.isFinite(leaveLuckWindowMinutes)&&minutesUntilDeparture>0&&minutesUntilDeparture<=leaveEarlyMinutes+leaveReminderWindowMinutes){
             const leaveHint=document.createElement("span");
-            if(minutesUntilDeparture<=leaveReminderCutoffMinutes+leaveLuckWindowMinutes){
+            if(minutesUntilDeparture<=leaveReminderCutoffMinutes){
+              leaveHint.className="transit-leave-hint transit-leave-hint--urgent";
+              leaveHint.textContent="Ucieka";
+            }else if(minutesUntilDeparture<=leaveReminderCutoffMinutes+leaveLuckWindowMinutes){
               leaveHint.className="transit-leave-hint transit-leave-hint--luck";
               leaveHint.textContent="Test your luck";
             }else if(minutesUntilDeparture<=leaveEarlyMinutes){
