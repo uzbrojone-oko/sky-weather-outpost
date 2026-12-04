@@ -26,7 +26,7 @@ _HTTP_TIMEOUT_SECONDS = 4
 _EARTH_RADIUS_METERS = 6_371_000
 _LOGGER = logging.getLogger(__name__)
 
-_FavoriteKey = tuple[tuple[str, str, str, str, str, str | None], ...]
+_FavoriteKey = tuple[tuple[str, str, str, str, str, str | None, int], ...]
 _DepartureCacheKey = tuple[str, int, _FavoriteKey]
 _cache_lock = threading.Lock()
 _static_cache: dict[
@@ -119,6 +119,7 @@ def _departures_placeholder_payload(
                 "route_short_name": favorite.route_short_name,
                 "stop_name": favorite.stop_name,
                 "direction": favorite.direction,
+                "leave_early_minutes": favorite.leave_early_minutes,
                 "status": status,
                 "message": message,
                 "departures": [],
@@ -135,6 +136,7 @@ def _favorite_cache_key(favorites: list[TransitFavoriteConfig]) -> _FavoriteKey:
             favorite.stop_name,
             favorite.direction,
             favorite.stop_code,
+            favorite.leave_early_minutes,
         )
         for favorite in favorites
     )
@@ -204,6 +206,8 @@ def get_favorite_departures(
         )
         for favorite in config.favorites
     ]
+    for favorite_config, favorite_data in zip(config.favorites, favorites, strict=True):
+        favorite_data["leave_early_minutes"] = favorite_config.leave_early_minutes
     return {
         "enabled": True,
         "refresh_seconds": config.refresh_seconds,
