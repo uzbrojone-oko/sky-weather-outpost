@@ -10,13 +10,14 @@ from app.storage.database import initialize_database
 
 
 @pytest.mark.parametrize(
-    ("ingest_state", "expected_exit_code"),
-    [("active", 0), ("inactive", 1)],
+    ("ingest_state", "pipeline_healthy", "expected_exit_code"),
+    [("active", True, 0), ("active", False, 1), ("inactive", None, 1)],
 )
 def test_status_reports_systemd_api_and_ingest_services(
     tmp_path: Path,
     monkeypatch,
     ingest_state: str,
+    pipeline_healthy: bool | None,
     expected_exit_code: int,
 ):
     config = load_config(Path("config/examples/city-lab.yaml"))
@@ -50,6 +51,10 @@ def test_status_reports_systemd_api_and_ingest_services(
         )
 
     monkeypatch.setattr("app.status.subprocess.run", fake_run)
+    monkeypatch.setattr(
+        "app.status._rtl433_ingest_pipeline_is_healthy",
+        lambda: pipeline_healthy,
+    )
 
     report = build_status_report(config, now=datetime.now(UTC))
     service_checks = [check for check in report.checks if check.component == "service"]
@@ -58,8 +63,13 @@ def test_status_reports_systemd_api_and_ingest_services(
     assert [check.details["unit"] for check in service_checks] == list(SYSTEMD_UNITS)
     assert [check.status for check in service_checks] == [
         "ok",
-        "ok" if ingest_state == "active" else "warning",
+        "ok"
+        if ingest_state == "active" and pipeline_healthy is not False
+        else "warning",
     ]
+    if pipeline_healthy is False:
+        assert service_checks[1].details["pipeline_healthy"] is False
+        assert "brak procesu" in service_checks[1].message
 
 
 def test_status_skips_systemd_checks_when_systemd_is_unavailable(

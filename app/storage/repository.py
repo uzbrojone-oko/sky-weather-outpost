@@ -1,10 +1,14 @@
 import json
 import sqlite3
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 from app.config.models import DeviceConfig, NodeConfig
 from app.normalizers.rtl433 import NormalizedFrame
+
+_LOCK_RETRIES = 3
+_LOCK_RETRY_DELAY_SECONDS = 0.2
 
 
 def store_frame(
@@ -26,6 +30,40 @@ def store_frame(
     )
     raw_json = json.dumps(frame.raw, separators=(",", ":"), sort_keys=True)
 
+    for attempt in range(_LOCK_RETRIES):
+        try:
+            _store_frame_transaction(
+                database_path,
+                frame,
+                site_id=site_id,
+                node=node,
+                device=device,
+                received_at=received_at,
+                measured_at=measured_at,
+                raw_json=raw_json,
+            )
+        except sqlite3.OperationalError as exc:
+            message = str(exc).casefold()
+            if attempt == _LOCK_RETRIES - 1 or not any(
+                phrase in message for phrase in ("database is locked", "database is busy")
+            ):
+                raise
+            time.sleep(_LOCK_RETRY_DELAY_SECONDS * (2**attempt))
+        else:
+            return
+
+
+def _store_frame_transaction(
+    database_path: Path,
+    frame: NormalizedFrame,
+    *,
+    site_id: str,
+    node: NodeConfig,
+    device: DeviceConfig,
+    received_at: str,
+    measured_at: str | None,
+    raw_json: str,
+) -> None:
     with sqlite3.connect(database_path) as connection:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute(
