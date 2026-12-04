@@ -29,11 +29,17 @@ sudo journalctl -u sky-weather-outpost-ingest.service -f
 sudo journalctl -u sky-weather-outpost-api.service -f
 ```
 
-After updating code or service files, restart the app:
+After updating code or service files, reload systemd and restart the app:
 
 ```bash
+sudo systemctl daemon-reload
 sudo systemctl restart sky-weather-outpost-ingest.service sky-weather-outpost-api.service
 ```
+
+The ingest service supervises both `rtl_433` and `outpost rtl433 ingest`; if
+either process exits, systemd restarts the full pipeline. `outpost doctor`
+checks that both processes are present under the active service. A temporary
+SQLite lock during ingestion is retried before the reader exits.
 
 ## Local status
 
@@ -325,6 +331,16 @@ The shell wrapper accepts the same options:
 - Check known devices config.
 - Check logs for unknown device events.
 - Check last measurement age.
+
+If systemd reports the ingest service as active but `outpost doctor` reports
+that the `rtl_433` or ingest process is missing, restart the service after
+updating the systemd unit:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart sky-weather-outpost-ingest.service
+outpost doctor
+```
 
 ### NAS unavailable
 
