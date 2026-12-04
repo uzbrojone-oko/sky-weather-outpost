@@ -57,6 +57,7 @@ class TransitFavoriteConfig(ConfigModel):
     direction: str
     stop_code: str | None = None
     leave_early_minutes: int = Field(default=12, ge=0, le=180)
+    leave_reminder_window_minutes: int = Field(default=2, ge=1, le=30)
 
 
 class TransitConfig(ConfigModel):
