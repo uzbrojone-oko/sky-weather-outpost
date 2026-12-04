@@ -294,10 +294,19 @@ def build_status_report(
                     if result.returncode == 0 and service_state == "active"
                     else "warning"
                 )
+                pipeline_status = None
+                if unit == "sky-weather-outpost-ingest.service" and check_status == "ok":
+                    pipeline_status = _rtl433_ingest_pipeline_is_healthy()
+                    if pipeline_status is False:
+                        check_status = "warning"
                 message = (
                     f"Usługa {unit}: OK · aktywna"
                     if check_status == "ok"
-                    else f"Usługa {unit}: {service_state}"
+                    else (
+                        f"Usługa {unit}: active · brak procesu rtl_433 lub outpost ingest"
+                        if service_state == "active" and pipeline_status is False
+                        else f"Usługa {unit}: {service_state}"
+                    )
                 )
 
             lines.append(message)
@@ -306,7 +315,15 @@ def build_status_report(
                     "service",
                     check_status,
                     message,
-                    {"unit": unit, "active_state": service_state},
+                    {
+                        "unit": unit,
+                        "active_state": service_state,
+                        **(
+                            {"pipeline_healthy": pipeline_status}
+                            if pipeline_status is not None
+                            else {}
+                        ),
+                    },
                 )
             )
             if check_status != "ok":
@@ -326,6 +343,66 @@ def _systemd_is_available() -> bool:
         Path("/run/systemd/system").is_dir()
         and shutil.which("systemctl") is not None
     )
+
+
+def _rtl433_ingest_pipeline_is_healthy() -> bool | None:
+    """Check both children of the supervised RTL-433 ingest unit."""
+    unit = "sky-weather-outpost-ingest.service"
+    try:
+        main_result = subprocess.run(
+            ["systemctl", "show", "--property=MainPID", "--value", unit],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+        main_pid = int(main_result.stdout.strip())
+        if main_result.returncode != 0 or main_pid <= 0:
+            return False
+        process_result = subprocess.run(
+            ["ps", "-eo", "pid=,ppid=,args="],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    if process_result.returncode != 0:
+        return None
+
+    processes: dict[int, tuple[int, str]] = {}
+    for line in process_result.stdout.splitlines():
+        fields = line.strip().split(maxsplit=2)
+        if len(fields) != 3:
+            continue
+        try:
+            pid, parent_pid = int(fields[0]), int(fields[1])
+        except ValueError:
+            continue
+        processes[pid] = (parent_pid, fields[2])
+
+    descendants = {main_pid}
+    while True:
+        children = {
+            pid for pid, (parent_pid, _) in processes.items() if parent_pid in descendants
+        }
+        new_descendants = children - descendants
+        if not new_descendants:
+            break
+        descendants.update(new_descendants)
+
+    commands = [
+        command
+        for pid, (_, command) in processes.items()
+        if pid in descendants and pid != main_pid
+    ]
+    has_rtl433 = any("rtl_433" in command for command in commands)
+    has_ingest = any(
+        "outpost" in command and "rtl433" in command and "ingest" in command
+        for command in commands
+    )
+    return has_rtl433 and has_ingest
 
 
 def _check_database(database_path: Path) -> int:
