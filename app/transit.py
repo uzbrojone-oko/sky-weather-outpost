@@ -119,6 +119,7 @@ def _departures_placeholder_payload(
                 "route_short_name": favorite.route_short_name,
                 "stop_name": favorite.stop_name,
                 "direction": favorite.direction,
+                "leave_early_minutes": favorite.leave_early_minutes,
                 "status": status,
                 "message": message,
                 "departures": [],
@@ -204,6 +205,8 @@ def get_favorite_departures(
         )
         for favorite in config.favorites
     ]
+    for favorite_config, favorite_data in zip(config.favorites, favorites, strict=True):
+        favorite_data["leave_early_minutes"] = favorite_config.leave_early_minutes
     return {
         "enabled": True,
         "refresh_seconds": config.refresh_seconds,
