@@ -59,6 +59,19 @@ class TransitFavoriteConfig(ConfigModel):
     leave_early_minutes: int = Field(default=12, ge=0, le=180)
     leave_reminder_window_minutes: int = Field(default=2, ge=1, le=30)
     leave_reminder_cutoff_minutes: int = Field(default=9, ge=0, le=180)
+    leave_luck_window_minutes: int = Field(default=2, ge=1, le=30)
+
+    @model_validator(mode="after")
+    def validate_reminder_windows(self) -> TransitFavoriteConfig:
+        if (
+            self.leave_reminder_cutoff_minutes + self.leave_luck_window_minutes
+            > self.leave_early_minutes
+        ):
+            raise ValueError(
+                "leave_luck_window_minutes must fit between the cutoff and "
+                "leave_early_minutes"
+            )
+        return self
 
 
 class TransitConfig(ConfigModel):
