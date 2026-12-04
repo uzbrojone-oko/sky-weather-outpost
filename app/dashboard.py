@@ -755,6 +755,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         const nextDepartureIndex=favorite.departures.findIndex((departure)=>Date.parse(departure.predicted_at)>now);
         const leaveEarlyMinutes=Number(favorite.leave_early_minutes);
         const leaveReminderWindowMinutes=Number(favorite.leave_reminder_window_minutes);
+        const leaveReminderCutoffMinutes=Number(favorite.leave_reminder_cutoff_minutes);
         favorite.departures.forEach((departure,index)=>{
           const row=document.createElement("div");
           row.className="transit-departure";
@@ -783,14 +784,14 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
           detail.append(eta?document.createTextNode(eta+" · "):document.createTextNode(""),source,scheduled,delayText);
           const departureTimestamp=Date.parse(departure.predicted_at);
           const minutesUntilDeparture=(departureTimestamp-now)/60000;
-          if(index===nextDepartureIndex&&Number.isFinite(leaveEarlyMinutes)&&Number.isFinite(leaveReminderWindowMinutes)&&minutesUntilDeparture>0&&minutesUntilDeparture<=leaveEarlyMinutes+leaveReminderWindowMinutes){
+          if(index===nextDepartureIndex&&Number.isFinite(leaveEarlyMinutes)&&Number.isFinite(leaveReminderWindowMinutes)&&Number.isFinite(leaveReminderCutoffMinutes)&&minutesUntilDeparture>=leaveReminderCutoffMinutes&&minutesUntilDeparture<=leaveEarlyMinutes+leaveReminderWindowMinutes){
             const leaveHint=document.createElement("span");
             const isUrgent=minutesUntilDeparture<=leaveEarlyMinutes;
             leaveHint.className=isUrgent
               ? "transit-leave-hint transit-leave-hint--urgent"
               : "transit-leave-hint";
             leaveHint.textContent=isUrgent
-              ? "Autobus ucieka — wyjdź teraz"
+              ? "Autobus ucieka"
               : "Dobry moment na wyjście";
             detail.append(document.createElement("br"),leaveHint);
           }
