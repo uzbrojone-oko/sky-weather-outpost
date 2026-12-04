@@ -209,7 +209,7 @@ the GTFS feed includes stop codes.
 `leave_early_minutes` controls when the dashboard shows a reminder to leave
 for that favorite departure. It is the total lead time before the predicted
 departure, including preparation, travel to the stop and a safety margin. It
-defaults to 14 minutes and can be set per favorite.
+defaults to 12 minutes and can be set per favorite.
 
 Show the configured departures from the CLI with `outpost transit departures`.
 The same data is available to the dashboard from
