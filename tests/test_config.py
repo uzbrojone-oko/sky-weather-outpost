@@ -17,6 +17,7 @@ def test_load_city_lab_example():
     assert config.devices[0].match.model == "Bresser-3CH"
     assert config.modules.zigbee2mqtt.enabled is False
     assert config.modules.transit.favorites[0].leave_early_minutes == 12
+    assert config.modules.transit.favorites[0].leave_reminder_window_minutes == 2
 
 
 def test_core_bunker_example_has_disabled_local_zigbee2mqtt_input():
