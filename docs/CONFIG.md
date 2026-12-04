@@ -215,12 +215,13 @@ message is shown before the reminder changes to a light red “bus is leaving”
 warning. It defaults to 2 minutes, so the City Lab example shows the green
 message between 14 and 12 minutes before the predicted departure.
 `leave_reminder_cutoff_minutes` defaults to 9 minutes and marks the start of
-the final red “Ucieka” alert, which remains visible until the predicted
+the final red “Ucieknie” alert, which remains visible until the predicted
 departure. `leave_luck_window_minutes` controls the yellow “Test your luck”
 interval immediately above that cutoff and defaults to 2 minutes. In the City
-Lab example, “Dobry moment na wyjście” appears from 14 to 12 minutes, “Autobus
-ucieka” from 12 to 11, “Test your luck” from 11 to 9, then “Ucieka” until the
-bus departs. After the predicted departure, the alert disappears.
+Lab example, “Dobry moment na wyjście” appears from 14 to 12 minutes, there is
+no alert from 12 to 11, “Test your luck” appears from 11 to 9, then “Ucieknie”
+from 9 minutes until the bus departs. After the predicted departure, the alert
+disappears.
 
 Show the configured departures from the CLI with `outpost transit departures`.
 The same data is available to the dashboard from
