@@ -183,6 +183,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .transit-detail{color:var(--muted);font-size:12px;line-height:1.55}.transit-source{color:var(--green);font-weight:650}
 .transit-delay{color:var(--text);font-weight:750}
 .transit-message{color:var(--muted);font-size:13px;padding:8px 0}
+.transit-leave-hint{display:inline-block;margin-top:3px;padding:4px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:750}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
@@ -749,7 +750,10 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         message.textContent=favorite.message||"Brak dostępnych odjazdów";
         card.appendChild(message);
       }else{
-        favorite.departures.forEach((departure)=>{
+        const now=Date.now();
+        const nextDepartureIndex=favorite.departures.findIndex((departure)=>Date.parse(departure.predicted_at)>now);
+        const leaveEarlyMinutes=Number(favorite.leave_early_minutes);
+        favorite.departures.forEach((departure,index)=>{
           const row=document.createElement("div");
           row.className="transit-departure";
           const time=document.createElement("div");
@@ -775,6 +779,14 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
             delayText.textContent=" · przed czasem "+Math.floor(Math.abs(delay)/60)+" min";
           }
           detail.append(eta?document.createTextNode(eta+" · "):document.createTextNode(""),source,scheduled,delayText);
+          const departureTimestamp=Date.parse(departure.predicted_at);
+          const leaveReminderAt=departureTimestamp-leaveEarlyMinutes*60000;
+          if(index===nextDepartureIndex&&Number.isFinite(leaveEarlyMinutes)&&now>=leaveReminderAt&&now<departureTimestamp){
+            const leaveHint=document.createElement("span");
+            leaveHint.className="transit-leave-hint";
+            leaveHint.textContent="Dobry moment na wyjście";
+            detail.append(document.createElement("br"),leaveHint);
+          }
           row.append(time,detail);
           card.appendChild(row);
         });
