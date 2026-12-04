@@ -26,7 +26,7 @@ _HTTP_TIMEOUT_SECONDS = 4
 _EARTH_RADIUS_METERS = 6_371_000
 _LOGGER = logging.getLogger(__name__)
 
-_FavoriteKey = tuple[tuple[str, str, str, str, str, str | None], ...]
+_FavoriteKey = tuple[tuple[str, str, str, str, str, str | None, int], ...]
 _DepartureCacheKey = tuple[str, int, _FavoriteKey]
 _cache_lock = threading.Lock()
 _static_cache: dict[
@@ -136,6 +136,7 @@ def _favorite_cache_key(favorites: list[TransitFavoriteConfig]) -> _FavoriteKey:
             favorite.stop_name,
             favorite.direction,
             favorite.stop_code,
+            favorite.leave_early_minutes,
         )
         for favorite in favorites
     )
