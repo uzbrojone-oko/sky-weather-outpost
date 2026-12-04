@@ -210,6 +210,10 @@ the GTFS feed includes stop codes.
 for that favorite departure. It is the total lead time before the predicted
 departure, including preparation, travel to the stop and a safety margin. It
 defaults to 12 minutes and can be set per favorite.
+`leave_reminder_window_minutes` sets how long the green “good moment to leave”
+message is shown before the reminder changes to a light red “bus is leaving”
+warning. It defaults to 2 minutes, so the City Lab example shows the green
+message between 14 and 12 minutes before the predicted departure.
 
 Show the configured departures from the CLI with `outpost transit departures`.
 The same data is available to the dashboard from
