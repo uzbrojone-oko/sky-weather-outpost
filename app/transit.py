@@ -26,7 +26,7 @@ _HTTP_TIMEOUT_SECONDS = 4
 _EARTH_RADIUS_METERS = 6_371_000
 _LOGGER = logging.getLogger(__name__)
 
-_FavoriteKey = tuple[tuple[str, str, str, str, str, str | None, int, int], ...]
+_FavoriteKey = tuple[tuple[str, str, str, str, str, str | None, int, int, int], ...]
 _DepartureCacheKey = tuple[str, int, _FavoriteKey]
 _cache_lock = threading.Lock()
 _static_cache: dict[
@@ -121,6 +121,7 @@ def _departures_placeholder_payload(
                 "direction": favorite.direction,
                 "leave_early_minutes": favorite.leave_early_minutes,
                 "leave_reminder_window_minutes": favorite.leave_reminder_window_minutes,
+                "leave_reminder_cutoff_minutes": favorite.leave_reminder_cutoff_minutes,
                 "status": status,
                 "message": message,
                 "departures": [],
@@ -139,6 +140,7 @@ def _favorite_cache_key(favorites: list[TransitFavoriteConfig]) -> _FavoriteKey:
             favorite.stop_code,
             favorite.leave_early_minutes,
             favorite.leave_reminder_window_minutes,
+            favorite.leave_reminder_cutoff_minutes,
         )
         for favorite in favorites
     )
@@ -212,6 +214,9 @@ def get_favorite_departures(
         favorite_data["leave_early_minutes"] = favorite_config.leave_early_minutes
         favorite_data["leave_reminder_window_minutes"] = (
             favorite_config.leave_reminder_window_minutes
+        )
+        favorite_data["leave_reminder_cutoff_minutes"] = (
+            favorite_config.leave_reminder_cutoff_minutes
         )
     return {
         "enabled": True,
