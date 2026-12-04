@@ -72,7 +72,7 @@ DASHBOARD_HTML = r"""<!doctype html>
  --tooltip-strong:#14231f;
  --empty:#718079;
  --footer:#718079;
- --battery-low:#a33b32;
+ --battery-low:#a33b32; --transit-luck:#94720c; --transit-luck-soft:#f7f0d7;
  --battery-unknown:#718079;
  --focus:#26785f;
  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -128,7 +128,7 @@ DASHBOARD_HTML = r"""<!doctype html>
  --tooltip-strong:#edf4ef;
  --empty:#a5b5ab;
  --footer:#a5b5ab;
- --battery-low:#f08d82;
+ --battery-low:#f08d82; --transit-luck:#e0c46a; --transit-luck-soft:#3c3520;
  --battery-unknown:#a5b5ab;
  --focus:#83caa5
 }
@@ -184,7 +184,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .transit-delay{color:var(--text);font-weight:750}
 .transit-message{color:var(--muted);font-size:13px;padding:8px 0}
 .transit-leave-hint{display:inline-block;margin-top:3px;padding:4px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:750}
-.transit-leave-hint--urgent{display:block;padding:2px 0;border-radius:0;background:transparent;color:var(--battery-low);font-weight:700}
+.transit-leave-hint--urgent{display:block;padding:2px 0;border-radius:0;background:transparent;color:var(--battery-low);font-weight:700}.transit-leave-hint--luck{background:var(--transit-luck-soft);color:var(--transit-luck)}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
@@ -756,6 +756,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         const leaveEarlyMinutes=Number(favorite.leave_early_minutes);
         const leaveReminderWindowMinutes=Number(favorite.leave_reminder_window_minutes);
         const leaveReminderCutoffMinutes=Number(favorite.leave_reminder_cutoff_minutes);
+        const leaveLuckWindowMinutes=Number(favorite.leave_luck_window_minutes);
         favorite.departures.forEach((departure,index)=>{
           const row=document.createElement("div");
           row.className="transit-departure";
@@ -784,15 +785,18 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
           detail.append(eta?document.createTextNode(eta+" · "):document.createTextNode(""),source,scheduled,delayText);
           const departureTimestamp=Date.parse(departure.predicted_at);
           const minutesUntilDeparture=(departureTimestamp-now)/60000;
-          if(index===nextDepartureIndex&&Number.isFinite(leaveEarlyMinutes)&&Number.isFinite(leaveReminderWindowMinutes)&&Number.isFinite(leaveReminderCutoffMinutes)&&minutesUntilDeparture>=leaveReminderCutoffMinutes&&minutesUntilDeparture<=leaveEarlyMinutes+leaveReminderWindowMinutes){
+          if(index===nextDepartureIndex&&Number.isFinite(leaveEarlyMinutes)&&Number.isFinite(leaveReminderWindowMinutes)&&Number.isFinite(leaveReminderCutoffMinutes)&&Number.isFinite(leaveLuckWindowMinutes)&&minutesUntilDeparture>=leaveReminderCutoffMinutes&&minutesUntilDeparture<=leaveEarlyMinutes+leaveReminderWindowMinutes){
             const leaveHint=document.createElement("span");
-            const isUrgent=minutesUntilDeparture<=leaveEarlyMinutes;
-            leaveHint.className=isUrgent
-              ? "transit-leave-hint transit-leave-hint--urgent"
-              : "transit-leave-hint";
-            leaveHint.textContent=isUrgent
-              ? "Autobus ucieka"
-              : "Dobry moment na wyjście";
+            if(minutesUntilDeparture<=leaveReminderCutoffMinutes+leaveLuckWindowMinutes){
+              leaveHint.className="transit-leave-hint transit-leave-hint--luck";
+              leaveHint.textContent="Depends on luck";
+            }else if(minutesUntilDeparture<=leaveEarlyMinutes){
+              leaveHint.className="transit-leave-hint transit-leave-hint--urgent";
+              leaveHint.textContent="Autobus ucieka";
+            }else{
+              leaveHint.className="transit-leave-hint";
+              leaveHint.textContent="Dobry moment na wyjście";
+            }
             detail.append(document.createElement("br"),leaveHint);
           }
           row.append(time,detail);

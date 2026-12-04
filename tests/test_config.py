@@ -19,6 +19,7 @@ def test_load_city_lab_example():
     assert config.modules.transit.favorites[0].leave_early_minutes == 12
     assert config.modules.transit.favorites[0].leave_reminder_window_minutes == 2
     assert config.modules.transit.favorites[0].leave_reminder_cutoff_minutes == 9
+    assert config.modules.transit.favorites[0].leave_luck_window_minutes == 2
 
 
 def test_core_bunker_example_has_disabled_local_zigbee2mqtt_input():

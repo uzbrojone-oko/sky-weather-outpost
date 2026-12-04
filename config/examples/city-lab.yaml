@@ -32,6 +32,7 @@ modules:
         leave_early_minutes: 12
         leave_reminder_window_minutes: 2
         leave_reminder_cutoff_minutes: 9
+        leave_luck_window_minutes: 2
 
 storage:
   sqlite_path: ./data/outpost.sqlite
