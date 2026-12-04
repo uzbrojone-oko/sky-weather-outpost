@@ -103,6 +103,46 @@ def test_jsonl_replay_stores_raw_events_and_measurements(tmp_path: Path):
     }
 
 
+def test_store_frame_retries_when_database_is_locked(tmp_path: Path, monkeypatch):
+    from datetime import UTC, datetime
+
+    from app.config.loader import load_config
+    from app.ingest.replay import replay_jsonl
+    from app.ingest.rtl433 import Rtl433FrameProcessor
+    from app.storage import repository
+
+    config = load_config(Path("config/examples/city-lab.yaml"))
+    processor = Rtl433FrameProcessor(config.devices, config.site.timezone)
+    frame = next(
+        replay_jsonl(
+            Path("tests/fixtures/rtl433-bresser-sample.jsonl"),
+            processor,
+            datetime(2026, 9, 24, 20, 0, tzinfo=UTC),
+        )
+    )
+    device = next(item for item in config.devices if item.key == frame.device_key)
+    calls = 0
+
+    def store_with_temporary_lock(*_args, **_kwargs):
+        nonlocal calls
+        calls += 1
+        if calls < 3:
+            raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(repository, "_store_frame_transaction", store_with_temporary_lock)
+    monkeypatch.setattr(repository.time, "sleep", lambda _delay: None)
+
+    repository.store_frame(
+        tmp_path / "outpost.sqlite",
+        frame,
+        site_id=config.site.id,
+        node=config.node,
+        device=device,
+    )
+
+    assert calls == 3
+
+
 def test_get_latest_reading_uses_measurement_time_not_replay_receive_time(
     tmp_path: Path,
 ):
