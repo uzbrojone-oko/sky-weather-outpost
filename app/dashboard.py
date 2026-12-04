@@ -789,7 +789,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
             const leaveHint=document.createElement("span");
             if(minutesUntilDeparture<=leaveReminderCutoffMinutes+leaveLuckWindowMinutes){
               leaveHint.className="transit-leave-hint transit-leave-hint--luck";
-              leaveHint.textContent="Depends on luck";
+              leaveHint.textContent="Test your luck";
             }else if(minutesUntilDeparture<=leaveEarlyMinutes){
               leaveHint.className="transit-leave-hint transit-leave-hint--urgent";
               leaveHint.textContent="Autobus ucieka";
