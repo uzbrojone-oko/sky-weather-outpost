@@ -29,7 +29,7 @@ modules:
         stop_name: "Meissnera"
         direction: "Zajezdnia Płaszów"
         stop_code: "590-04"
-        leave_early_minutes: 14
+        leave_early_minutes: 12
 
 storage:
   sqlite_path: ./data/outpost.sqlite
