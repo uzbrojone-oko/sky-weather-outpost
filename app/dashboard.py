@@ -568,7 +568,9 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       element("line",{x1:left,y1:yy,x2:width-right,y2:yy,class:"gridline"});
       element("text",{x:left-9,y:yy+4,"text-anchor":"end",class:"axis-label"},number(value)+unit);
     });
-    const maxGapMilliseconds=Math.max(1,Number(bucketSeconds)||0)*1500;
+    const maxGapMilliseconds=options.connectGaps
+      ? Infinity
+      : Math.max(1,Number(bucketSeconds)||0)*1500;
     const segments=[];
     usable.forEach((item,index)=>{
       const previous=usable[index-1];
@@ -695,18 +697,22 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         hideTooltip();
         return;
       }
-      let nearest=usable[0];
-      let nearestIndex=0;
-      let distance=Math.abs(xAt(nearest.timestamp)-px);
-      for(let index=1;index<usable.length;index++){
-        const candidateDistance=Math.abs(xAt(usable[index].timestamp)-px);
-        if(candidateDistance<distance){
-          nearest=usable[index];
+      let nearestIndex=null;
+      let nearestDistance=Infinity;
+      markerIndexes.forEach((index)=>{
+        const dx=(x(index)-px)*rect.width/width;
+        const dy=(y(usable[index].average)-py)*rect.height/height;
+        const candidateDistance=dx*dx+dy*dy;
+        if(candidateDistance<nearestDistance){
           nearestIndex=index;
-          distance=candidateDistance;
+          nearestDistance=candidateDistance;
         }
+      });
+      if(nearestIndex===null||nearestDistance>14*14){
+        hideTooltip();
+        return;
       }
-      showTooltip(nearest,x(nearestIndex),y(nearest.average));
+      showTooltip(usable[nearestIndex],x(nearestIndex),y(usable[nearestIndex].average));
     });
     svg.addEventListener("pointerleave",hideTooltip);
     container.replaceChildren(svg,tooltip);
@@ -1124,7 +1130,8 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
             period: payload.period || homeHistoryPeriod,
             range: payload,
             metricLabel: label,
-            idPrefix
+            idPrefix,
+            connectGaps: true
           }
         );
       });
