@@ -26,9 +26,14 @@ def interpret_measurement(
 
     if metric == "co2":
         if number > 1200:
-            return {"label": "Przewietrz", "level": "warning"}
+            return {
+                "label": (
+                    "Wskazanie sugeruje potrzebę przewietrzenia pomieszczenia."
+                ),
+                "level": "warning",
+            }
         if number > 800:
-            return {"label": "Warto przewietrzyć", "level": "notice"}
+            return {"label": "Warto przewietrzyć pomieszczenie.", "level": "notice"}
         return {"label": "Dobra wentylacja", "level": "ok"}
 
     if metric == "formaldehyde":
