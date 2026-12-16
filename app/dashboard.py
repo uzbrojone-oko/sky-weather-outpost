@@ -683,9 +683,6 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       });
       dot.addEventListener("focus",()=>showTooltip(item,x(index),y(item.average)));
       dot.addEventListener("blur",hideTooltip);
-      dot.appendChild(document.createElementNS(ns,"title")).textContent=
-        dateTime(item.at,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+
-        ": "+number(item.average)+" "+unit+" (min "+number(item.min)+", max "+number(item.max)+", n="+item.samples+")";
     });
 
     svg.addEventListener("pointermove",(event)=>{
