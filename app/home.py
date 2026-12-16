@@ -48,9 +48,8 @@ def interpret_measurement(
                 ),
             }
         return {
-            "label": "Poniżej poziomu odniesienia · orientacyjnie",
+            "label": "Poniżej umownego poziomu odniesienia",
             "level": "ok",
-            "note": "Czujnik konsumencki nie zastępuje pomiaru referencyjnego.",
         }
 
     if metric == "voc":
