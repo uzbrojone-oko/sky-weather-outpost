@@ -950,8 +950,8 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
   function homeComfortFor(device) {
     if (device.type !== "environment_sensor") return null;
     const measurements = device.measurements || {};
-    const temperature = Number(measurements.temperature && measurements.temperature.value);
-    const humidity = Number(measurements.humidity && measurements.humidity.value);
+    const temperature = Number(measurements.temperature?.value);
+    const humidity = Number(measurements.humidity?.value);
     if (!Number.isFinite(temperature) || !Number.isFinite(humidity)) return null;
     if (temperature >= 18 && temperature <= 25 && humidity >= 40 && humidity <= 60) {
       return {symbol:"(^‿^)", level:"good", label:"Komfort dobry"};
