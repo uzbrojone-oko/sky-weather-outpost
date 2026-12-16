@@ -204,6 +204,73 @@ def create_api_server(
                 )
                 return
 
+            if request.path == "/api/v1/local/home/history":
+                if (
+                    not config.dashboard.home_enabled
+                    or not config.modules.zigbee2mqtt.enabled
+                ):
+                    self._send_json(404, {"error": "not_found"}, no_store=True)
+                    return
+
+                query = parse_qs(request.query)
+                period = query.get("period", ["day"])[0]
+                if period not in HISTORY_PERIODS:
+                    self._send_json(
+                        400,
+                        {
+                            "error": "invalid_period",
+                            "allowed": list(HISTORY_PERIODS),
+                        },
+                        no_store=True,
+                    )
+                    return
+
+                start_at, end_at, bucket_seconds = history_window(period)
+                air_quality_devices = []
+                for device in config.devices:
+                    if (
+                        device.match.source != "zigbee2mqtt"
+                        or device.public
+                        or device.type != "air_quality_sensor"
+                    ):
+                        continue
+                    air_quality_devices.append(
+                        {
+                            "key": device.key,
+                            "name": device.name,
+                            "points": get_reading_history(
+                                database_path,
+                                device.key,
+                                start_at=start_at,
+                                end_at=end_at,
+                                bucket_seconds=bucket_seconds,
+                                metrics=("co2", "voc", "formaldehyde"),
+                            ),
+                        }
+                    )
+
+                self._send_json(
+                    200,
+                    {
+                        "site": {
+                            "id": config.site.id,
+                            "name": config.site.name,
+                            "timezone": config.site.timezone,
+                        },
+                        "node": {
+                            "id": config.node.id,
+                            "name": config.node.name or config.site.name,
+                        },
+                        "period": period,
+                        "from": start_at.isoformat(),
+                        "to": end_at.isoformat(),
+                        "bucket_seconds": bucket_seconds,
+                        "devices": air_quality_devices,
+                    },
+                    no_store=True,
+                )
+                return
+
             if request.path not in {
                 "/",
                 "/dashboard",

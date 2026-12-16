@@ -212,30 +212,34 @@ def get_reading_history(
     start_at: datetime,
     end_at: datetime,
     bucket_seconds: int,
+    metrics: tuple[str, ...] = ("temperature", "humidity"),
 ) -> list[dict[str, object]]:
-    """Return temperature and humidity aggregates for a UTC time range."""
+    """Return metric aggregates for a UTC time range."""
     if start_at.tzinfo is None or end_at.tzinfo is None:
         raise ValueError("History range timestamps must be timezone-aware")
     if end_at <= start_at:
         raise ValueError("History end_at must be later than start_at")
     if bucket_seconds <= 0:
         raise ValueError("bucket_seconds must be positive")
+    if not metrics or any(not metric for metric in metrics):
+        raise ValueError("metrics must contain at least one non-empty name")
 
     start_utc = start_at.astimezone(UTC)
     end_utc = end_at.astimezone(UTC)
+    metric_placeholders = ", ".join("?" for _ in metrics)
 
     with sqlite3.connect(database_path) as connection:
         rows = connection.execute(
-            """
+            f"""
             SELECT metric, value, unit, COALESCE(measured_at, received_at)
             FROM measurements
             WHERE device_key = ?
-              AND metric IN ('temperature', 'humidity')
+              AND metric IN ({metric_placeholders})
               AND COALESCE(measured_at, received_at) >= ?
               AND COALESCE(measured_at, received_at) < ?
             ORDER BY COALESCE(measured_at, received_at), measurement_id
             """,
-            (device_key, start_utc.isoformat(), end_utc.isoformat()),
+            (device_key, *metrics, start_utc.isoformat(), end_utc.isoformat()),
         ).fetchall()
 
     buckets: dict[int, dict[str, dict[str, object]]] = {}
