@@ -170,7 +170,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .graph svg{width:100%;height:100%;overflow:visible}
 .gridline{stroke:var(--gridline);stroke-width:1}.axis-label{fill:var(--axis);font-size:11px;font-family:inherit}.midnight-line{stroke:var(--midnight);stroke-width:1;stroke-dasharray:4 4}
 .zero-line{stroke:var(--zero-line);stroke-width:1.5;stroke-dasharray:6 5}.range{fill:var(--range);opacity:.8}.range-bar{stroke:var(--range);stroke-width:6;stroke-linecap:round}.line{fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.dot{fill:var(--panel);stroke:var(--green);stroke-width:2}.dot:focus-visible{stroke-width:3.5;outline:none}.chart-tooltip{position:absolute;z-index:3;max-width:min(260px,calc(100% - 16px));padding:8px 10px;border:1px solid var(--tooltip-border);border-radius:9px;background:var(--panel);box-shadow:0 8px 24px var(--tooltip-shadow);color:var(--tooltip-text);font-size:12px;line-height:1.5;pointer-events:none;white-space:normal}.chart-tooltip strong{display:block;color:var(--text);font-size:12px}.empty{height:100%;display:grid;place-items:center;color:var(--empty);font-size:14px}
+.dot{fill:var(--panel);stroke:var(--green);stroke-width:2}.dot:focus-visible{stroke-width:3.5;outline:none}.chart-tooltip{position:absolute;z-index:3;width:max-content;max-width:min(260px,calc(100% - 16px));padding:8px 10px;border:1px solid var(--tooltip-border);border-radius:9px;background:var(--panel);box-shadow:0 8px 24px var(--tooltip-shadow);color:var(--tooltip-text);font-size:12px;line-height:1.5;pointer-events:none;white-space:normal}.chart-tooltip strong{display:block;color:var(--text);font-size:12px}.empty{height:100%;display:grid;place-items:center;color:var(--empty);font-size:14px}
 .footer{display:flex;justify-content:space-between;gap:12px;color:var(--footer);font-size:12px;padding:10px 3px}
 .footer a{color:inherit;text-underline-offset:2px}.footer a:hover{color:var(--text)}
 .footer strong{color:var(--card-label);font-weight:600}.data-status{color:var(--card-label)}.battery-ok{color:var(--green)}.battery-low{color:var(--battery-low)}.battery-unknown{color:var(--axis)}
@@ -653,11 +653,15 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       const rect=container.getBoundingClientRect();
       const xInContainer=pointX/width*rect.width;
       const yInContainer=pointY/height*rect.height;
-      const halfTooltip=tooltip.offsetWidth/2;
-      tooltip.style.left=Math.max(halfTooltip+8,Math.min(rect.width-halfTooltip-8,xInContainer))+"px";
-      const below=yInContainer<68;
-      tooltip.style.top=(below?yInContainer+12:yInContainer-10)+"px";
-      tooltip.style.transform=below?"translate(-50%,0)":"translate(-50%,-100%)";
+      const tooltipWidth=tooltip.offsetWidth;
+      const tooltipHeight=tooltip.offsetHeight;
+      const left=Math.max(8,Math.min(rect.width-tooltipWidth-8,xInContainer-tooltipWidth/2));
+      const above=yInContainer-tooltipHeight-12;
+      const preferredTop=above>=8?above:yInContainer+12;
+      const top=Math.max(8,Math.min(rect.height-tooltipHeight-8,preferredTop));
+      tooltip.style.left=left+"px";
+      tooltip.style.top=top+"px";
+      tooltip.style.transform="none";
     }
 
     function hideTooltip() {
