@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add local air-quality history charts for CO₂, VOC and formaldehyde.
+- Extend metric aggregation queries for private sensor history.
+
 - Add local Zigbee2MQTT home dashboard readings and conservative guidance for
   air quality and plant sensors, with a dedicated ingestion systemd service.
 - Add a SQLite index for fast latest-per-metric reads from partial MQTT updates.

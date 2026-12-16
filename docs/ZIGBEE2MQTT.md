@@ -24,6 +24,11 @@ especially indicative: WHO's 100 µg/m³ reference applies to a 30-minute
 average, while a consumer sensor may display an instantaneous value ([WHO
 indoor air quality guidelines](https://www.who.int/europe/publications/i/item/9789289002134)).
 
+Air-quality devices of type `air_quality_sensor` also get history charts for
+CO₂, VOC and formaldehyde, with day, week, month and year ranges. The history
+starts when Outpost begins ingesting the sensor's messages; earlier Zigbee2MQTT
+readings are not backfilled.
+
 To validate the example and run the test suite:
 
 ```bash

@@ -186,7 +186,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .transit-leave-hint{display:inline-block;margin-top:3px;padding:4px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:750}
 .transit-leave-hint--urgent{display:block;padding:2px 0;border-radius:0;background:transparent;color:var(--battery-low);font-weight:700}.transit-leave-hint--luck{background:var(--transit-luck-soft);color:var(--transit-luck)}
  [hidden]{display:none!important}.view-tabs{display:flex;gap:6px;margin:-18px 0 28px}.view-tabs button{border:1px solid var(--control-border);border-radius:10px;padding:9px 14px;background:var(--control-bg);color:var(--control-text);cursor:pointer;font-size:13px;font-weight:700}.view-tabs button[aria-pressed=true]{background:var(--green-soft);border-color:var(--green);color:var(--green)}.view-tabs button[hidden]{display:none}
-.home-heading{margin-bottom:20px}.home-status{margin:-8px 0 16px;color:var(--muted);font-size:12px}.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.home-card{padding:20px 22px;background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;box-shadow:var(--shadow)}.home-card h2{margin:0 0 14px;font-size:17px}.home-card-status{margin:-7px 0 12px;color:var(--muted);font-size:12px}.home-metric{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.home-metric-label{color:var(--card-label);font-size:13px}.home-metric-value{font-size:18px;font-weight:750;white-space:nowrap}.home-guidance{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.45}.home-guidance--warning{color:var(--battery-low);font-weight:700}.home-guidance--notice{color:var(--transit-luck);font-weight:700}.home-guidance--ok{color:var(--green)}.home-note{margin-top:8px;color:var(--muted);font-size:11px}.home-empty{padding:20px;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;color:var(--muted)}
+.home-heading{margin-bottom:20px}.home-status{margin:-8px 0 16px;color:var(--muted);font-size:12px}.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.home-card{padding:20px 22px;background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;box-shadow:var(--shadow)}.home-card h2{margin:0 0 14px;font-size:17px}.home-card-status{margin:-7px 0 12px;color:var(--muted);font-size:12px}.home-metric{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.home-metric-label{color:var(--card-label);font-size:13px}.home-metric-value{font-size:18px;font-weight:750;white-space:nowrap}.home-guidance{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.45}.home-guidance--warning{color:var(--battery-low);font-weight:700}.home-guidance--notice{color:var(--transit-luck);font-weight:700}.home-guidance--ok{color:var(--green)}.home-history-toolbar{align-items:flex-start}.home-history-toolbar p{margin:6px 0 0;color:var(--muted);font-size:12px}.home-air-devices{display:grid;gap:16px;margin-top:12px}.home-air-device{min-width:0}.home-air-device h3{margin:0 0 10px;font-size:14px}.home-air-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.home-air-chart{min-width:0;padding:14px 14px 10px;border:1px solid var(--panel-border);border-radius:14px;background:var(--page-bg)}.home-air-chart h4{margin:0;font-size:13px}.home-air-chart .graph{height:210px}.home-note{margin-top:8px;color:var(--muted);font-size:11px}.home-empty{padding:20px;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;color:var(--muted)}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
@@ -283,6 +283,21 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     </div>
     <p class="home-status" id="homeStatus" role="status">Pobieranie odczytów…</p>
     <div class="home-grid" id="homeDevices" aria-live="polite"></div>
+    <section class="panel" id="homeAirHistoryPanel" aria-labelledby="homeAirHistoryTitle" hidden>
+      <div class="panel-head home-history-toolbar">
+        <div>
+          <h2 class="panel-title" id="homeAirHistoryTitle">Jakość powietrza · historia</h2>
+          <p>Średnia w przedziale · zakres min–max</p>
+        </div>
+        <div class="periods" aria-label="Zakres historii jakości powietrza">
+          <button type="button" data-home-period="day" aria-pressed="true">Dzień</button>
+          <button type="button" data-home-period="week" aria-pressed="false">Tydzień</button>
+          <button type="button" data-home-period="month" aria-pressed="false">Miesiąc</button>
+          <button type="button" data-home-period="year" aria-pressed="false">Rok</button>
+        </div>
+      </div>
+      <div class="home-air-devices" id="homeAirDevices"></div>
+    </section>
     <p class="home-note">Interpretacje są orientacyjne. Czujniki domowe mogą wymagać porównania z pomiarem referencyjnym.</p>
   </section>
 
@@ -311,6 +326,9 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
   let transitTimer = null;
   let transitIntervalSeconds = 20;
   let homeTimer = null;
+  let homeHistoryTimer = null;
+  let homeHistoryPeriod = "day";
+  let homeHistoryData = null;
 
   const $ = (id) => document.getElementById(id);
   const number = (value) => new Intl.NumberFormat("pl-PL", {maximumFractionDigits:1}).format(value);
@@ -473,7 +491,10 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     status.textContent="Ostatni pomiar: "+latestLabel+" ("+ageLabel+") · "+coverageLabel+" · Jakość: "+qualityLabel;
   }
 
-  function chart(container, points, metric, unit, bucketSeconds) {
+  function chart(container, points, metric, unit, bucketSeconds, options = {}) {
+    const chartPeriod = options.period || period;
+    const chartRange = options.range || historyData || {};
+    const metricLabel = options.metricLabel || (metric === "temperature" ? "Temperatura" : "Wilgotność");
     const usable = points.map((point) => {
       const item = point.measurements && point.measurements[metric];
       return item ? {at:point.at,timestamp:Date.parse(point.at),average:Number(item.average),min:Number(item.min),max:Number(item.max),samples:item.samples} : null;
@@ -507,9 +528,8 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       low=Math.floor(low/step)*step; high=Math.ceil(high/step)*step;
       for(let value=low;value<=high+step*0.001;value+=step) yTicks.push(Number(value.toFixed(2)));
     }
-    const historyRange=historyData||{};
-    const requestedStart=Date.parse(historyRange.from||"");
-    const requestedEnd=Date.parse(historyRange.to||"");
+    const requestedStart=Date.parse(chartRange.from||"");
+    const requestedEnd=Date.parse(chartRange.to||"");
     const firstTimestamp=Number.isFinite(requestedStart)?requestedStart:Date.parse(usable[0].at);
     const lastTimestamp=Number.isFinite(requestedEnd)?requestedEnd:Date.parse(usable[usable.length-1].at);
     const xAt=(timestamp)=>left+(lastTimestamp===firstTimestamp?plotW/2:(timestamp-firstTimestamp)*plotW/(lastTimestamp-firstTimestamp));
@@ -522,19 +542,19 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       const parts=Object.fromEntries(calendarFormatter.formatToParts(new Date(timestamp)).map((part)=>[part.type,part.value]));
       if(parts.hour!=="00"||parts.minute!=="00") continue;
       const isMonthStart=parts.day==="01";
-      const isBoundary=period==="day"
-        ||(period==="week"&&parts.weekday==="Mon")
-        ||(period==="month"&&isMonthStart)
-        ||(period==="year"&&isMonthStart&&parts.month==="01");
+      const isBoundary=chartPeriod==="day"
+        ||(chartPeriod==="week"&&parts.weekday==="Mon")
+        ||(chartPeriod==="month"&&isMonthStart)
+        ||(chartPeriod==="year"&&isMonthStart&&parts.month==="01");
       if(isBoundary) boundaryXs.push(xAt(timestamp));
-      if(period==="year"&&isMonthStart) monthBoundaries.push(timestamp);
+      if(chartPeriod==="year"&&isMonthStart) monthBoundaries.push(timestamp);
     }
 
     const ns="http://www.w3.org/2000/svg";
     const svg=document.createElementNS(ns,"svg");
     svg.setAttribute("viewBox","0 0 "+width+" "+height);
     svg.setAttribute("role","img");
-    svg.setAttribute("aria-label",(metric==="temperature"?"Temperatura":"Wilgotność")+" w okresie "+periodLabels[period]);
+    svg.setAttribute("aria-label",metricLabel+" w okresie "+periodLabels[chartPeriod]);
 
     function element(tag,attrs,text) {
       const node=document.createElementNS(ns,tag);
@@ -574,7 +594,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       element("path",{d:line,class:"line",stroke:metric==="humidity"?"var(--blue)":"var(--green)"});
     });
     let timeLabels;
-    if(period==="day"){
+    if(chartPeriod==="day"){
       const hourFormatter=new Intl.DateTimeFormat("en-GB",{timeZone:timezone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
       const fullHourLabels=[];
       for(let timestamp=Math.ceil(firstTimestamp/3600000)*3600000;timestamp<=lastTimestamp;timestamp+=3600000){
@@ -589,7 +609,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       const maxLabels=Math.max(3,Math.floor(plotW/54)+1);
       const stride=Math.max(1,Math.ceil(fullHourLabels.length/maxLabels));
       timeLabels=fullHourLabels.filter((_,index)=>index%stride===0);
-    }else if(period==="year"){
+    }else if(chartPeriod==="year"){
       const monthFormatter=new Intl.DateTimeFormat("pl-PL",{timeZone:timezone,month:"short",year:"2-digit"});
       const monthTicks=[firstTimestamp,...monthBoundaries.filter((timestamp)=>timestamp>firstTimestamp+60000)];
       const monthStride=Math.max(1,Math.ceil(monthTicks.length*40/plotW));
@@ -599,7 +619,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       }));
     }else{
       const labelCount=Math.min(8,Math.max(3,Math.floor(plotW/120)+1));
-      const labelStyle=period==="week"?{weekday:"short",hour:"2-digit"}:{day:"2-digit",month:"2-digit"};
+      const labelStyle=chartPeriod==="week"?{weekday:"short",hour:"2-digit"}:{day:"2-digit",month:"2-digit"};
       timeLabels=Array.from({length:labelCount},(_,index)=>{
         const timestamp=firstTimestamp+(lastTimestamp-firstTimestamp)*index/(labelCount-1);
         return {x:xAt(timestamp),label:dateTime(timestamp,labelStyle)};
@@ -611,7 +631,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     });
     const tooltip=document.createElement("div");
     tooltip.className="chart-tooltip";
-    tooltip.id=metric+"-tooltip";
+    tooltip.id=(options.idPrefix||"")+metric+"-tooltip";
     tooltip.setAttribute("role","tooltip");
     tooltip.hidden=true;
 
@@ -920,6 +940,71 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     $("homeUpdatedAt").textContent = "Ostatnia aktualizacja: " + dateTime(payload.updated_at, {hour:"2-digit", minute:"2-digit", second:"2-digit"});
   }
 
+  function renderHomeHistory(payload) {
+    homeHistoryData = payload;
+    timezone = (payload.site && payload.site.timezone) || timezone;
+    const root = $("homeAirDevices");
+    const devices = Array.isArray(payload.devices) ? payload.devices : [];
+    $("homeAirHistoryPanel").hidden = devices.length === 0;
+    root.replaceChildren();
+    devices.forEach((device) => {
+      const deviceSection = document.createElement("section");
+      deviceSection.className = "home-air-device";
+      const title = document.createElement("h3");
+      title.textContent = device.name;
+      const charts = document.createElement("div");
+      charts.className = "home-air-charts";
+      deviceSection.append(title, charts);
+      const idPrefix = String(device.key || "air").replace(/[^a-zA-Z0-9_-]/g, "-") + "-";
+      [
+        ["co2", "CO₂", "ppm"],
+        ["voc", "VOC", "ppb"],
+        ["formaldehyde", "Formaldehyd", "µg/m³"]
+      ].forEach(([metric, label, unit]) => {
+        const chartCard = document.createElement("div");
+        chartCard.className = "home-air-chart";
+        const heading = document.createElement("h4");
+        heading.textContent = label;
+        const graph = document.createElement("div");
+        graph.className = "graph";
+        graph.setAttribute("aria-label", "Historia: " + label);
+        chartCard.append(heading, graph);
+        charts.appendChild(chartCard);
+        chart(
+          graph,
+          device.points || [],
+          metric,
+          unit,
+          payload.bucket_seconds,
+          {
+            period: payload.period || homeHistoryPeriod,
+            range: payload,
+            metricLabel: label,
+            idPrefix
+          }
+        );
+      });
+      root.appendChild(deviceSection);
+    });
+  }
+
+  async function loadHomeHistory() {
+    try {
+      const response = await fetch(
+        "/api/v1/local/home/history?period=" + encodeURIComponent(homeHistoryPeriod),
+        {cache:"no-store"}
+      );
+      if (response.status === 404) {
+        $("homeAirHistoryPanel").hidden = true;
+        return;
+      }
+      if (!response.ok) throw new Error("Serwer nie zwrócił historii jakości powietrza");
+      renderHomeHistory(await response.json());
+    } catch (_error) {
+      if (!homeHistoryData) return;
+    }
+  }
+
   async function loadHome() {
     try {
       const response = await fetch("/api/v1/local/home/current", {cache:"no-store"});
@@ -927,6 +1012,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         $("homeTab").hidden = true;
         if ($("homeView").hidden === false) showDashboardView("weather");
         if (homeTimer) window.clearInterval(homeTimer);
+        if (homeHistoryTimer) window.clearInterval(homeHistoryTimer);
         return;
       }
       if (!response.ok) throw new Error("Serwer nie zwrócił danych domowych");
@@ -945,18 +1031,40 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     $("homeFooter").hidden = !home;
     $("weatherTab").setAttribute("aria-pressed", String(!home));
     $("homeTab").setAttribute("aria-pressed", String(home));
-    if (home) render();
+    if (home) {
+      renderHomeHistory(homeHistoryData || {devices: []});
+      loadHomeHistory();
+    } else {
+      render();
+    }
   }
 
   $("weatherTab").addEventListener("click", () => showDashboardView("weather"));
   $("homeTab").addEventListener("click", () => showDashboardView("home"));
+  document.querySelectorAll("[data-home-period]").forEach((button) => {
+    button.addEventListener("click", () => {
+      homeHistoryPeriod = button.dataset.homePeriod;
+      document.querySelectorAll("[data-home-period]").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item === button));
+      });
+      loadHomeHistory();
+    });
+  });
 
   $("sensorSelect").addEventListener("change",()=>{selectedDeviceKey=$("sensorSelect").value;render();});
-  window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,120);});
+  window.addEventListener("resize",()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(()=>{
+      if($("homeView").hidden) render();
+      else if(homeHistoryData) renderHomeHistory(homeHistoryData);
+    },120);
+  });
   load();
   loadTransit();
   loadHome();
+  loadHomeHistory();
   homeTimer = window.setInterval(loadHome, 30000);
+  homeHistoryTimer = window.setInterval(loadHomeHistory, 60000);
   window.setInterval(load,60000);
 })();
 </script>
