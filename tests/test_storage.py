@@ -28,7 +28,7 @@ def test_initialize_database_creates_initial_schema(tmp_path: Path):
         "measurements",
         "system_events",
     } <= tables
-    assert versions == [(1,)]
+    assert versions == [(1,), (2,)]
 
 
 def test_initialize_database_does_not_apply_migration_twice(tmp_path: Path):
@@ -42,7 +42,55 @@ def test_initialize_database_does_not_apply_migration_twice(tmp_path: Path):
             "SELECT version FROM schema_migrations"
         ).fetchall()
 
-    assert versions == [(1,)]
+    assert versions == [(1,), (2,)]
+
+
+def test_get_latest_measurements_keeps_latest_partial_update_per_metric(
+    tmp_path: Path,
+):
+    from app.storage.repository import get_latest_measurements
+
+    database_path = tmp_path / "outpost.sqlite"
+    initialize_database(database_path)
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "INSERT INTO nodes (node_id, site_id, role) VALUES (?, ?, ?)",
+            ("city-lab-core", "city-lab", "core"),
+        )
+        connection.execute(
+            "INSERT INTO devices (device_key, node_id, name, type, public) "
+            "VALUES (?, ?, ?, ?, ?)",
+            ("zigbee2mqtt:air", "city-lab-core", "Air", "air_quality", 0),
+        )
+        first_event = connection.execute(
+            "INSERT INTO raw_events (source, device_key, received_at, raw_json) "
+            "VALUES (?, ?, ?, ?)",
+            ("zigbee2mqtt", "zigbee2mqtt:air", "2026-12-16T08:00:00+00:00", "{}"),
+        ).lastrowid
+        second_event = connection.execute(
+            "INSERT INTO raw_events (source, device_key, received_at, raw_json) "
+            "VALUES (?, ?, ?, ?)",
+            ("zigbee2mqtt", "zigbee2mqtt:air", "2026-12-16T08:01:00+00:00", "{}"),
+        ).lastrowid
+        connection.executemany(
+            "INSERT INTO measurements "
+            "(device_key, metric, value, unit, received_at, raw_event_id) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            [
+                ("zigbee2mqtt:air", "co2", 700, "ppm", "2026-12-16T08:00:00+00:00", first_event),
+                ("zigbee2mqtt:air", "humidity", 35, "%", "2026-12-16T08:00:00+00:00", first_event),
+                ("zigbee2mqtt:air", "co2", 800, "ppm", "2026-12-16T08:01:00+00:00", second_event),
+            ],
+        )
+
+    reading = get_latest_measurements(database_path, "zigbee2mqtt:air")
+
+    assert reading is not None
+    assert reading["measurements"] == {
+        "co2": {"value": 800.0, "unit": "ppm"},
+        "humidity": {"value": 35.0, "unit": "%"},
+    }
+    assert reading["received_at"] == "2026-12-16T08:01:00+00:00"
 
 
 def test_jsonl_replay_stores_raw_events_and_measurements(tmp_path: Path):

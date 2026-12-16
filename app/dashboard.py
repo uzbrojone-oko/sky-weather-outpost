@@ -185,6 +185,8 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .transit-message{color:var(--muted);font-size:13px;padding:8px 0}
 .transit-leave-hint{display:inline-block;margin-top:3px;padding:4px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:750}
 .transit-leave-hint--urgent{display:block;padding:2px 0;border-radius:0;background:transparent;color:var(--battery-low);font-weight:700}.transit-leave-hint--luck{background:var(--transit-luck-soft);color:var(--transit-luck)}
+ [hidden]{display:none!important}.view-tabs{display:flex;gap:6px;margin:-18px 0 28px}.view-tabs button{border:1px solid var(--control-border);border-radius:10px;padding:9px 14px;background:var(--control-bg);color:var(--control-text);cursor:pointer;font-size:13px;font-weight:700}.view-tabs button[aria-pressed=true]{background:var(--green-soft);border-color:var(--green);color:var(--green)}.view-tabs button[hidden]{display:none}
+.home-heading{margin-bottom:20px}.home-status{margin:-8px 0 16px;color:var(--muted);font-size:12px}.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.home-card{padding:20px 22px;background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;box-shadow:var(--shadow)}.home-card h2{margin:0 0 14px;font-size:17px}.home-card-status{margin:-7px 0 12px;color:var(--muted);font-size:12px}.home-metric{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.home-metric-label{color:var(--card-label);font-size:13px}.home-metric-value{font-size:18px;font-weight:750;white-space:nowrap}.home-guidance{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.45}.home-guidance--warning{color:var(--battery-low);font-weight:700}.home-guidance--notice{color:var(--transit-luck);font-weight:700}.home-guidance--ok{color:var(--green)}.home-note{margin-top:8px;color:var(--muted);font-size:11px}.home-empty{padding:20px;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;color:var(--muted)}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
@@ -205,6 +207,12 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     </div>
   </header>
 
+  <nav class="view-tabs" aria-label="Widoki dashboardu">
+    <button id="weatherTab" type="button" aria-pressed="true">Pogoda</button>
+    <button id="homeTab" type="button" aria-pressed="false" hidden>Dom</button>
+  </nav>
+
+  <div id="weatherView">
   <section class="heading">
     <div>
       <p class="eyebrow" id="siteLabel">Stacja pogodowa</p>
@@ -263,13 +271,31 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     </div>
     <div class="transit-board" id="transitBoard" aria-live="polite"></div>
   </section>
+  </div>
 
-  <footer class="footer">
+  <section id="homeView" hidden>
+    <div class="heading home-heading">
+      <div>
+        <p class="eyebrow">Domowy węzeł</p>
+        <h1>Dom</h1>
+        <p class="subtitle">Zigbee · temperatura, jakość powietrza i rośliny</p>
+      </div>
+    </div>
+    <p class="home-status" id="homeStatus" role="status">Pobieranie odczytów…</p>
+    <div class="home-grid" id="homeDevices" aria-live="polite"></div>
+    <p class="home-note">Interpretacje są orientacyjne. Czujniki domowe mogą wymagać porównania z pomiarem referencyjnym.</p>
+  </section>
+
+  <footer class="footer" id="weatherFooter">
     <span id="sensorLabel">Czujnik —</span>
     <span id="batteryStatus" class="battery-unknown">Bateria: —</span>
     <span id="dataStatus">Ostatni pomiar: —</span>
     <span>Ostatnia aktualizacja: <strong id="updatedAt">—</strong></span>
     <span>Ikona: <a href="https://www.flaticon.com/free-icon/radio-station_4345688?related_id=4345687&amp;origin=search" target="_blank" rel="noopener noreferrer">Radio station — Magnific / Flaticon</a></span>
+  </footer>
+  <footer class="footer" id="homeFooter" hidden>
+    <span id="homeUpdatedAt">Ostatnia aktualizacja: —</span>
+    <span>Odczyty lokalne · Zigbee2MQTT</span>
   </footer>
 </main>
 <script>
@@ -284,6 +310,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
   let transitRequestFailed = false;
   let transitTimer = null;
   let transitIntervalSeconds = 20;
+  let homeTimer = null;
 
   const $ = (id) => document.getElementById(id);
   const number = (value) => new Intl.NumberFormat("pl-PL", {maximumFractionDigits:1}).format(value);
@@ -830,10 +857,106 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     }
   }
 
+  const homeMetricLabels = {
+    temperature: ["Temperatura", "°C"], humidity: ["Wilgotność powietrza", "%"],
+    battery: ["Bateria", "%"], battery_ok: ["Bateria", ""], linkquality: ["Sygnał Zigbee", "lqi"],
+    co2: ["CO₂", "ppm"], voc: ["VOC", "ppb"], formaldehyde: ["Formaldehyd", "µg/m³"],
+    soil_moisture: ["Wilgotność gleby", "%"], soil_dry: ["Suchość podłoża", ""],
+    soil_fertility: ["Żyzność gleby", "indeks"], nitrogen: ["Azot", "mg/kg"],
+    phosphorus: ["Fosfor", "mg/kg"], potassium: ["Potas", "mg/kg"], illuminance: ["Oświetlenie", "lx"]
+  };
+
+  function renderHome(payload) {
+    const root = $("homeDevices");
+    root.replaceChildren();
+    const devices = Array.isArray(payload.devices) ? payload.devices : [];
+    $("homeStatus").textContent = devices.length
+      ? "Pomiary z lokalnych czujników Zigbee"
+      : "Brak skonfigurowanych urządzeń Zigbee. Dodaj je w konfiguracji City Lab.";
+    devices.forEach((device) => {
+      const card = document.createElement("article");
+      card.className = "home-card";
+      const title = document.createElement("h2");
+      title.textContent = device.name;
+      card.appendChild(title);
+      const stamp = device.measured_at || device.received_at;
+      const cardStatus = document.createElement("p");
+      cardStatus.className = "home-card-status";
+      cardStatus.textContent = stamp ? "Ostatni odczyt: " + dateTime(stamp, {hour:"2-digit", minute:"2-digit", day:"2-digit", month:"2-digit"}) : "Oczekiwanie na pierwszy odczyt";
+      card.appendChild(cardStatus);
+      const measurements = device.measurements || {};
+      Object.entries(measurements).forEach(([metric, measurement]) => {
+        const definition = homeMetricLabels[metric];
+        if (!definition || !Number.isFinite(Number(measurement.value))) return;
+        const row = document.createElement("div");
+        row.className = "home-metric";
+        const label = document.createElement("span");
+        label.className = "home-metric-label";
+        label.textContent = definition[0];
+        const value = document.createElement("span");
+        value.className = "home-metric-value";
+        const raw = Number(measurement.value);
+        value.textContent = metric === "battery_ok" || metric === "soil_dry"
+          ? (raw >= 1 ? "Tak" : "Nie")
+          : number(raw) + (definition[1] ? " " + definition[1] : "");
+        row.append(label, value);
+        const guidance = device.guidance && device.guidance[metric];
+        if (guidance) {
+          const note = document.createElement("span");
+          note.className = "home-guidance home-guidance--" + (guidance.level || "neutral");
+          note.textContent = guidance.label + (guidance.note ? " · " + guidance.note : "");
+          row.appendChild(note);
+        }
+        card.appendChild(row);
+      });
+      if (device.quality && device.quality.status && device.quality.status !== "ok") {
+        const quality = document.createElement("p");
+        quality.className = "home-card-status";
+        quality.textContent = "Jakość danych: " + device.quality.status;
+        card.appendChild(quality);
+      }
+      root.appendChild(card);
+    });
+    $("homeUpdatedAt").textContent = "Ostatnia aktualizacja: " + dateTime(payload.updated_at, {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  }
+
+  async function loadHome() {
+    try {
+      const response = await fetch("/api/v1/local/home/current", {cache:"no-store"});
+      if (response.status === 404) {
+        $("homeTab").hidden = true;
+        if ($("homeView").hidden === false) showDashboardView("weather");
+        if (homeTimer) window.clearInterval(homeTimer);
+        return;
+      }
+      if (!response.ok) throw new Error("Serwer nie zwrócił danych domowych");
+      renderHome(await response.json());
+      $("homeTab").hidden = false;
+    } catch (_error) {
+      $("homeStatus").textContent = "Nie udało się teraz pobrać danych domowych.";
+    }
+  }
+
+  function showDashboardView(view) {
+    const home = view === "home";
+    $("weatherView").hidden = home;
+    $("weatherFooter").hidden = home;
+    $("homeView").hidden = !home;
+    $("homeFooter").hidden = !home;
+    $("weatherTab").setAttribute("aria-pressed", String(!home));
+    $("homeTab").setAttribute("aria-pressed", String(home));
+    if (home) render();
+  }
+
+  $("weatherTab").addEventListener("click", () => showDashboardView("weather"));
+  $("homeTab").addEventListener("click", () => showDashboardView("home"));
+
   $("sensorSelect").addEventListener("change",()=>{selectedDeviceKey=$("sensorSelect").value;render();});
   window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,120);});
   load();
   loadTransit();
+  loadHome();
+  homeTimer = window.setInterval(loadHome, 30000);
   window.setInterval(load,60000);
 })();
 </script>

@@ -109,6 +109,89 @@ def test_public_current_returns_empty_devices_before_first_ingest(
     assert payload["devices"] == []
 
 
+def test_local_home_current_returns_private_zigbee_readings(tmp_path: Path):
+    from app.ingest.zigbee2mqtt import normalize_message
+
+    config = load_config(Path("config/examples/home-zigbee.yaml"))
+    database_path = tmp_path / "home.sqlite"
+    config = config.model_copy(
+        update={
+            "storage": config.storage.model_copy(
+                update={"sqlite_path": str(database_path)}
+            )
+        }
+    )
+    initialize_database(database_path)
+    device = next(
+        item for item in config.devices if item.key == "zigbee2mqtt:air_quality"
+    )
+    frame = normalize_message(
+        "zigbee2mqtt/air_quality",
+        '{"co2": 2037, "formaldehyd": 234}',
+        topic_prefix="zigbee2mqtt",
+        site_timezone=config.site.timezone,
+        received_at=datetime.now(UTC),
+    )
+    assert frame is not None
+    store_frame(
+        database_path,
+        frame,
+        site_id=config.site.id,
+        node=config.node,
+        device=device,
+    )
+
+    server = create_api_server(config, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{server.server_port}/api/v1/local/home/current"
+        with urlopen(url, timeout=2) as response:
+            payload = json.load(response)
+            assert response.headers["Cache-Control"] == "no-store"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+    air_device = next(item for item in payload["devices"] if item["key"] == device.key)
+    assert air_device["measurements"]["co2"]["value"] == 2037.0
+    assert air_device["guidance"]["co2"]["label"] == "Przewietrz"
+    assert air_device["guidance"]["formaldehyde"]["level"] == "warning"
+    assert all(item["key"].startswith("zigbee2mqtt:") for item in payload["devices"])
+
+
+def test_local_home_endpoint_is_disabled_without_dashboard_flag(tmp_path: Path):
+    from urllib.error import HTTPError
+
+    config = load_config(Path("config/examples/city-lab.yaml"))
+    config = config.model_copy(
+        update={"dashboard": config.dashboard.model_copy(update={"home_enabled": False})}
+    )
+    config = config.model_copy(
+        update={
+            "storage": config.storage.model_copy(
+                update={"sqlite_path": str(tmp_path / "home-disabled.sqlite")}
+            )
+        }
+    )
+    server = create_api_server(config, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{server.server_port}/api/v1/local/home/current"
+        try:
+            urlopen(url, timeout=2)
+        except HTTPError as error:
+            assert error.code == 404
+        else:
+            raise AssertionError("Expected the local home endpoint to be disabled")
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
 def test_internal_health_checks_database_even_when_public_api_is_disabled(
     tmp_path: Path,
 ):

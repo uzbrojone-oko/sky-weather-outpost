@@ -156,6 +156,7 @@ class DeviceConfig(ConfigModel):
 
 class DashboardConfig(ConfigModel):
     cards: list[str]
+    home_enabled: bool = False
 
 
 class OutpostConfig(ConfigModel):
