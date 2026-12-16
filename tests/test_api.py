@@ -499,7 +499,8 @@ def test_dashboard_is_served_from_api_root(tmp_path: Path):
             assert "markerStride" in html
             assert 'className="chart-tooltip"' in html
             assert 'function showTooltip(item,pointX,pointY)' in html
-            assert 'svg.addEventListener("pointermove"' in html
+            assert 'dot.addEventListener("pointerenter"' in html
+            assert 'dot.addEventListener("pointerleave"' in html
             assert 'range.textContent="Zakres: "' in html
             assert "Próbek: " in html
     finally:
