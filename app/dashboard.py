@@ -493,7 +493,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 
   function chart(container, points, metric, unit, bucketSeconds, options = {}) {
     const chartPeriod = options.period || period;
-    const chartRange = options.range || historyData || {};
+    const historyRange = options.range || historyData || {};
     const metricLabel = options.metricLabel || (metric === "temperature" ? "Temperatura" : "Wilgotność");
     const usable = points.map((point) => {
       const item = point.measurements && point.measurements[metric];
@@ -528,8 +528,8 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       low=Math.floor(low/step)*step; high=Math.ceil(high/step)*step;
       for(let value=low;value<=high+step*0.001;value+=step) yTicks.push(Number(value.toFixed(2)));
     }
-    const requestedStart=Date.parse(chartRange.from||"");
-    const requestedEnd=Date.parse(chartRange.to||"");
+    const requestedStart=Date.parse(historyRange.from||"");
+    const requestedEnd=Date.parse(historyRange.to||"");
     const firstTimestamp=Number.isFinite(requestedStart)?requestedStart:Date.parse(usable[0].at);
     const lastTimestamp=Number.isFinite(requestedEnd)?requestedEnd:Date.parse(usable[usable.length-1].at);
     const xAt=(timestamp)=>left+(lastTimestamp===firstTimestamp?plotW/2:(timestamp-firstTimestamp)*plotW/(lastTimestamp-firstTimestamp));
