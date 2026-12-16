@@ -2,6 +2,7 @@ import hmac
 import json
 import os
 import sqlite3
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -11,9 +12,14 @@ from app.dashboard import DASHBOARD_HTML
 from app.data_quality import assess_reading_quality
 from app.derived import dew_point_from_measurements
 from app.history import HISTORY_PERIODS, history_window
+from app.home import interpret_measurement
 from app.status import build_status_report
 from app.storage.database import initialize_database
-from app.storage.repository import get_latest_reading, get_reading_history
+from app.storage.repository import (
+    get_latest_measurements,
+    get_latest_reading,
+    get_reading_history,
+)
 from app.transit import get_cached_favorite_departures
 
 RADIO_STATION_ICON_PATH = Path(__file__).resolve().parents[1] / "static" / "icons" / "radio-station.png"
@@ -125,6 +131,77 @@ def create_api_server(
                     )
                 else:
                     self._send_json(200, payload, no_store=True)
+                return
+
+            if request.path == "/api/v1/local/home/current":
+                if (
+                    not config.dashboard.home_enabled
+                    or not config.modules.zigbee2mqtt.enabled
+                ):
+                    self._send_json(404, {"error": "not_found"}, no_store=True)
+                    return
+
+                devices = []
+                for device in config.devices:
+                    if device.match.source != "zigbee2mqtt" or device.public:
+                        continue
+
+                    reading = get_latest_measurements(database_path, device.key)
+                    measurements = (
+                        reading["measurements"] if reading is not None else {}
+                    )
+                    quality = (
+                        assess_reading_quality(
+                            measurements,
+                            reading["received_at"],
+                            measured_at=reading["measured_at"],
+                        )
+                        if reading is not None
+                        else None
+                    )
+                    guidance = {}
+                    for metric, measurement in measurements.items():
+                        interpretation = interpret_measurement(
+                            metric,
+                            measurement.get("value"),
+                            measurements,
+                        )
+                        if interpretation is not None:
+                            guidance[metric] = interpretation
+                    devices.append(
+                        {
+                            "key": device.key,
+                            "name": device.name,
+                            "type": device.type,
+                            "measured_at": reading["measured_at"]
+                            if reading is not None
+                            else None,
+                            "received_at": reading["received_at"]
+                            if reading is not None
+                            else None,
+                            "measurements": measurements,
+                            "quality": quality,
+                            "guidance": guidance,
+                        }
+                    )
+
+                self._send_json(
+                    200,
+                    {
+                        "site": {
+                            "id": config.site.id,
+                            "name": config.site.name,
+                            "timezone": config.site.timezone,
+                        },
+                        "node": {
+                            "id": config.node.id,
+                            "name": config.node.name or config.site.name,
+                        },
+                        "updated_at": datetime.now(UTC).isoformat(),
+                        "devices": devices,
+                    },
+                    no_store=True,
+                )
                 return
 
             if request.path not in {

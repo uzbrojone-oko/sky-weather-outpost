@@ -1,0 +1,19 @@
+[Unit]
+Description=Sky Weather Outpost Zigbee2MQTT ingestion
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dev
+WorkingDirectory=/home/dev/sky-weather-outpost
+Environment=OUTPOST_CONFIG=/home/dev/.config/sky-weather-outpost/live.yaml
+EnvironmentFile=-/etc/sky-weather-outpost/zigbee2mqtt.env
+ExecStart=/home/dev/sky-weather-outpost/.venv/bin/outpost zigbee2mqtt ingest
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

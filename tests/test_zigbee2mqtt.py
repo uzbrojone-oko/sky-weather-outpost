@@ -49,6 +49,46 @@ def test_normalize_zigbee2mqtt_message():
     ]
 
 
+def test_normalize_air_quality_and_plant_measurements():
+    frame = normalize_message(
+        "zigbee2mqtt/air_quality",
+        json.dumps(
+            {
+                "co2": 2037,
+                "voc": 1603,
+                "formaldehyd": 234,
+                "temperature": 24.7,
+                "humidity": 36,
+            }
+        ),
+        topic_prefix="zigbee2mqtt",
+        site_timezone="Europe/Warsaw",
+        received_at=RECEIVED_AT,
+    )
+    assert frame is not None
+    assert [(item.metric, item.value, item.unit) for item in frame.measurements] == [
+        ("temperature", 24.7, "C"),
+        ("humidity", 36.0, "%"),
+        ("co2", 2037.0, "ppm"),
+        ("voc", 1603.0, "ppb"),
+        ("formaldehyde", 234.0, "µg/m³"),
+    ]
+
+    plant_frame = normalize_message(
+        "zigbee2mqtt/plant_sensor",
+        '{"soil_moisture": 14, "dry": true, "fertility": 42}',
+        topic_prefix="zigbee2mqtt",
+        site_timezone="Europe/Warsaw",
+        received_at=RECEIVED_AT,
+    )
+    assert plant_frame is not None
+    assert [(item.metric, item.value, item.unit) for item in plant_frame.measurements] == [
+        ("soil_moisture", 14.0, "%"),
+        ("soil_fertility", 42.0, "index"),
+        ("soil_dry", 1.0, "bool"),
+    ]
+
+
 def test_normalize_zigbee2mqtt_ignores_bridge_topics():
     frame = normalize_message(
         "zigbee2mqtt/bridge/state",

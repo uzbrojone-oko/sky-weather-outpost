@@ -48,7 +48,7 @@ def test_status_json_contains_machine_readable_check_results(
         "backup",
     ]
     assert report["checks"][0]["status"] == "ok"
-    assert report["checks"][0]["schema_version"] == 1
+    assert report["checks"][0]["schema_version"] == 2
     assert report["checks"][1]["status"] == "missing"
     assert report["checks"][1]["device_key"] == config.devices[0].key
     assert report["checks"][2]["status"] == "ok"

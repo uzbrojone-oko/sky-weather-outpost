@@ -168,6 +168,43 @@ def get_latest_reading(
     }
 
 
+def get_latest_measurements(
+    database_path: Path,
+    device_key: str,
+) -> dict[str, object] | None:
+    """Return the latest value of each metric, even when MQTT sends partial updates."""
+    with sqlite3.connect(database_path) as connection:
+        rows = connection.execute(
+            """
+            SELECT measurement.metric, measurement.value, measurement.unit,
+                   measurement.measured_at, measurement.received_at
+            FROM measurements AS measurement
+            JOIN (
+                SELECT metric, MAX(measurement_id) AS measurement_id
+                FROM measurements
+                WHERE device_key = ?
+                GROUP BY metric
+            ) AS latest USING (measurement_id)
+            ORDER BY measurement.metric
+            """,
+            (device_key,),
+        ).fetchall()
+
+    if not rows:
+        return None
+
+    measurements: dict[str, dict[str, object]] = {}
+    for metric, value, unit, measured_at, received_at in rows:
+        measurements.setdefault(metric, {"value": value, "unit": unit})
+
+    return {
+        "device_key": device_key,
+        "measured_at": rows[0][3],
+        "received_at": rows[0][4],
+        "measurements": measurements,
+    }
+
+
 def get_reading_history(
     database_path: Path,
     device_key: str,

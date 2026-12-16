@@ -55,6 +55,15 @@ _MIGRATIONS = (
             """,
         ),
     ),
+    (
+        2,
+        (
+            """
+            CREATE INDEX idx_measurements_device_metric_id
+            ON measurements (device_key, metric, measurement_id DESC)
+            """,
+        ),
+    ),
 )
 
 CURRENT_SCHEMA_VERSION = max(version for version, _ in _MIGRATIONS)

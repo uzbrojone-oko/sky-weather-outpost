@@ -41,6 +41,36 @@ either process exits, systemd restarts the full pipeline. `outpost doctor`
 checks that both processes are present under the active service. A temporary
 SQLite lock during ingestion is retried before the reader exits.
 
+For Zigbee2MQTT, install and enable its independent ingester when the broker
+and device definitions are ready:
+
+```bash
+sudo install -m 644 deploy/systemd/sky-weather-outpost-zigbee2mqtt.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now sky-weather-outpost-zigbee2mqtt.service
+sudo systemctl status sky-weather-outpost-zigbee2mqtt.service --no-pager
+sudo journalctl -u sky-weather-outpost-zigbee2mqtt.service -n 50 --no-pager
+```
+
+The unit expects the live config at
+`$HOME/.config/sky-weather-outpost/live.yaml` for the `dev` service account.
+Edit the unit if this installation uses a different account or config path.
+If the broker requires credentials, set `username` and `password_env` in YAML
+and create `/etc/sky-weather-outpost/zigbee2mqtt.env` with the referenced
+variable (for example `OUTPOST_MQTT_PASSWORD=...`). Keep the file root-owned
+with mode `600`; systemd reads it before starting the service.
+After changing Zigbee config, restart the ingester and API:
+
+```bash
+sudo systemctl restart sky-weather-outpost-zigbee2mqtt.service sky-weather-outpost-api.service
+```
+
+When `dashboard.home_enabled: true` and Zigbee2MQTT is enabled, the dashboard
+shows a **Dom** tab. It polls the local endpoint every 30 seconds; home-device
+data stays out of the public weather API as long as those devices use
+`public: false`. The local endpoint has no authentication, so keep the API on
+the trusted LAN and do not port-forward it to the internet.
+
 ## Local status
 
 Check the configured database, latest sensor signal and battery, and the newest SQLite backup:

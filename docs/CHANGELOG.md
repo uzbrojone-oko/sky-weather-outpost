@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add local Zigbee2MQTT home dashboard readings and conservative guidance for
+  air quality and plant sensors, with a dedicated ingestion systemd service.
+- Add a SQLite index for fast latest-per-metric reads from partial MQTT updates.
+
+## Unreleased
+
 ### Added
 - Add a configurable City Lab favorite-departures board for Kraków line 128, using GPS position estimates with GTFS-Realtime and timetable fallbacks in the dashboard and CLI.
 - Add `outpost zigbee2mqtt preview` to normalize sample payloads without a broker or database write, and flag likely config mismatches in the `showoff` API summary.

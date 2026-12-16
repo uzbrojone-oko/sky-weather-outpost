@@ -78,10 +78,39 @@ def _extract_measurements(payload: dict[str, Any]) -> tuple[MeasurementDraft, ..
         ("humidity", "humidity", "%"),
         ("battery", "battery", "%"),
         ("linkquality", "linkquality", "lqi"),
+        ("soil_moisture", "soil_moisture", "%"),
+        ("illuminance", "illuminance", "lx"),
+        ("co2", "co2", "ppm"),
+        ("voc", "voc", "ppb"),
+        ("nitrogen", "nitrogen", "mg/kg"),
+        ("phosphorus", "phosphorus", "mg/kg"),
+        ("potassium", "potassium", "mg/kg"),
     ):
         value = payload.get(field)
         if value is not None:
             drafts.append(MeasurementDraft(metric, _number(field, value), unit))
+
+    for field in ("formaldehyde", "formaldehyd"):
+        value = payload.get(field)
+        if value is not None:
+            drafts.append(
+                MeasurementDraft("formaldehyde", _number(field, value), "µg/m³")
+            )
+            break
+
+    fertility = payload.get("soil_fertility", payload.get("fertility"))
+    if fertility is not None:
+        drafts.append(
+            MeasurementDraft(
+                "soil_fertility", _number("soil_fertility", fertility), "index"
+            )
+        )
+
+    dry = payload.get("dry")
+    if dry is not None:
+        if not isinstance(dry, bool):
+            raise FrameError("Field 'dry' must be a boolean")
+        drafts.append(MeasurementDraft("soil_dry", 1.0 if dry else 0.0, "bool"))
 
     battery_low = payload.get("battery_low")
     if battery_low is not None:

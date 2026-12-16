@@ -1,0 +1,74 @@
+site:
+  id: example-home
+  name: "Example home"
+  type: lab
+  timezone: Europe/Warsaw
+
+node:
+  id: example-home-core
+  name: "Home lab"
+  role: hub
+
+modules:
+  rtl433:
+    enabled: false
+    mode: jsonl_replay
+
+  system_metrics:
+    enabled: true
+    interval_seconds: 60
+
+  zigbee2mqtt:
+    enabled: true
+    host: 127.0.0.1
+    port: 1883
+    topic_prefix: zigbee2mqtt
+
+storage:
+  sqlite_path: ./data/outpost.sqlite
+  backup_max_age_days: 7
+  min_free_disk_mb: 1024
+
+logging:
+  level: INFO
+  mode: stdout_json
+
+api:
+  host: 127.0.0.1
+  port: 8000
+  public_enabled: true
+  internal_enabled: true
+
+devices:
+  - key: zigbee2mqtt:room_sensor
+    name: "Czujnik pokojowy"
+    type: environment_sensor
+    public: false
+    match:
+      source: zigbee2mqtt
+      friendly_name: room_sensor
+    metrics: [temperature, humidity, battery, linkquality]
+
+  - key: zigbee2mqtt:air_quality
+    name: "Jakość powietrza"
+    type: air_quality_sensor
+    public: false
+    match:
+      source: zigbee2mqtt
+      friendly_name: air_quality
+    metrics: [temperature, humidity, co2, voc, formaldehyde, battery, linkquality]
+
+  - key: zigbee2mqtt:plant_sensor
+    name: "Czujnik roślinny"
+    type: plant_sensor
+    public: false
+    match:
+      source: zigbee2mqtt
+      friendly_name: plant_sensor
+    metrics: [temperature, humidity, soil_moisture, soil_dry, battery, linkquality]
+
+dashboard:
+  home_enabled: true
+  cards:
+    - current_weather
+    - system_status
