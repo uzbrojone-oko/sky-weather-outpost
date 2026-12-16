@@ -186,7 +186,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .transit-leave-hint{display:inline-block;margin-top:3px;padding:4px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:750}
 .transit-leave-hint--urgent{display:block;padding:2px 0;border-radius:0;background:transparent;color:var(--battery-low);font-weight:700}.transit-leave-hint--luck{background:var(--transit-luck-soft);color:var(--transit-luck)}
  [hidden]{display:none!important}.view-tabs{display:flex;gap:6px;margin:-18px 0 28px}.view-tabs button{border:1px solid var(--control-border);border-radius:10px;padding:9px 14px;background:var(--control-bg);color:var(--control-text);cursor:pointer;font-size:13px;font-weight:700}.view-tabs button[aria-pressed=true]{background:var(--green-soft);border-color:var(--green);color:var(--green)}.view-tabs button[hidden]{display:none}
-.home-heading{margin-bottom:20px}.home-status{margin:-8px 0 16px;color:var(--muted);font-size:12px}.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.home-card{padding:20px 22px;background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;box-shadow:var(--shadow)}.home-card h2{margin:0 0 14px;font-size:17px}.home-card-status{margin:-7px 0 12px;color:var(--muted);font-size:12px}.home-metric{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.home-metric-label{color:var(--card-label);font-size:13px}.home-metric-value{font-size:18px;font-weight:750;white-space:nowrap}.home-guidance{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.45}.home-gauge{grid-column:1/-1;margin:4px 0 2px}.home-gauge-track{position:relative;display:flex;height:12px;margin:12px 0 8px;overflow:visible;border-radius:999px}.home-gauge-band{height:100%}.home-gauge-band:first-child{border-radius:999px 0 0 999px}.home-gauge-band:nth-last-child(2){border-radius:0 999px 999px 0}.home-gauge-band--good{background:#3da982}.home-gauge-band--caution{background:#e5ad43}.home-gauge-band--high{background:#d76363}.home-gauge-band--critical{background:#c64f58}.home-gauge-band--temperature{background:linear-gradient(90deg,#739fd3 0%,#57b89a 50%,#e0ad4a 75%,#d76363 100%)}.home-gauge-band--neutral{background:linear-gradient(90deg,#748b98,#8eb6bf)}.home-gauge-band--soil{background:linear-gradient(90deg,#a77950,#83aa70)}.home-gauge-marker{position:absolute;left:var(--gauge-marker);top:-9px;width:0;height:0;transform:translateX(-50%);border-right:5px solid transparent;border-left:5px solid transparent;border-top:8px solid var(--text)}.home-gauge-scale{position:relative;height:14px;color:var(--muted);font-size:10px;line-height:1.2}.home-gauge-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}.home-gauge-scale span:first-child{transform:none}.home-gauge-scale span:last-child{transform:translateX(-100%)}.home-guidance--warning{color:var(--battery-low);font-weight:700}.home-guidance--notice{color:var(--transit-luck);font-weight:700}.home-guidance--ok{color:var(--green)}.home-history-toolbar{align-items:flex-start}.home-history-toolbar p{margin:6px 0 0;color:var(--muted);font-size:12px}.home-air-devices{display:grid;gap:16px;margin-top:12px}.home-air-device{min-width:0}.home-air-device h3{margin:0 0 10px;font-size:14px}.home-air-charts{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.home-air-chart{min-width:0;padding:16px 18px 12px;border:1px solid var(--panel-border);border-radius:14px;background:var(--page-bg)}.home-air-chart h4{margin:0;font-size:14px}.home-air-chart .graph{height:250px}#homeAirHistoryPanel{margin-top:16px}.home-note{margin-top:8px;color:var(--muted);font-size:11px}.home-empty{padding:20px;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;color:var(--muted)}
+.home-heading{margin-bottom:20px}.home-status{margin:-8px 0 16px;color:var(--muted);font-size:12px}.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.home-card{padding:20px 22px;background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;box-shadow:var(--shadow)}.home-card h2{margin:0 0 14px;font-size:17px}.home-card-status{margin:-7px 0 12px;color:var(--muted);font-size:12px}.home-metric{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.home-metric-label{color:var(--card-label);font-size:13px}.home-info-trigger{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;padding:0;border:1px solid var(--control-border);border-radius:50%;background:var(--control-bg);color:var(--muted);font:inherit;font-size:10px;line-height:1;cursor:help;vertical-align:1px}.home-info-trigger:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.home-tooltip{display:none;position:absolute;left:0;top:calc(100% + 7px);width:min(280px,calc(100vw - 48px));padding:10px 12px;border:1px solid var(--panel-border);border-radius:10px;background:var(--panel);box-shadow:var(--shadow);color:var(--text);font-size:12px;font-weight:450;line-height:1.45;white-space:normal;z-index:20}.home-metric-label:hover .home-tooltip,.home-info-trigger:focus-visible+.home-tooltip{display:block}.home-card:has(.home-metric-label:hover),.home-card:focus-within{z-index:4}.home-metric-value{font-size:18px;font-weight:750;white-space:nowrap}.home-guidance{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.45}.home-gauge{grid-column:1/-1;margin:4px 0 2px}.home-gauge-track{position:relative;display:flex;height:12px;margin:12px 0 8px;overflow:visible;border-radius:999px}.home-gauge-band{height:100%}.home-gauge-band:first-child{border-radius:999px 0 0 999px}.home-gauge-band:nth-last-child(2){border-radius:0 999px 999px 0}.home-gauge-band--good{background:#3da982}.home-gauge-band--caution{background:#e5ad43}.home-gauge-band--high{background:#d76363}.home-gauge-band--critical{background:#c64f58}.home-gauge-band--temperature{background:linear-gradient(90deg,#739fd3 0%,#57b89a 50%,#e0ad4a 75%,#d76363 100%)}.home-gauge-band--neutral{background:linear-gradient(90deg,#748b98,#8eb6bf)}.home-gauge-band--soil{background:linear-gradient(90deg,#a77950,#83aa70)}.home-gauge-marker{position:absolute;left:var(--gauge-marker);top:-9px;width:0;height:0;transform:translateX(-50%);border-right:5px solid transparent;border-left:5px solid transparent;border-top:8px solid var(--text)}.home-gauge-scale{position:relative;height:14px;color:var(--muted);font-size:10px;line-height:1.2}.home-gauge-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}.home-gauge-scale span:first-child{transform:none}.home-gauge-scale span:last-child{transform:translateX(-100%)}.home-guidance--warning{color:var(--battery-low);font-weight:700}.home-guidance--notice{color:var(--transit-luck);font-weight:700}.home-guidance--ok{color:var(--green)}.home-history-toolbar{align-items:flex-start}.home-history-toolbar p{margin:6px 0 0;color:var(--muted);font-size:12px}.home-air-devices{display:grid;gap:16px;margin-top:12px}.home-air-device{min-width:0}.home-air-device h3{margin:0 0 10px;font-size:14px}.home-air-charts{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.home-air-chart{min-width:0;padding:16px 18px 12px;border:1px solid var(--panel-border);border-radius:14px;background:var(--page-bg)}.home-air-chart h4{margin:0;font-size:14px}.home-air-chart .graph{height:250px}#homeAirHistoryPanel{margin-top:16px}.home-note{margin-top:8px;color:var(--muted);font-size:11px}.home-empty{padding:20px;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;color:var(--muted)}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
@@ -932,6 +932,18 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     return gauge;
   }
 
+  const homeMetricTooltips = {
+    voc: "VOC to zbiorcze oznaczenie lotnych związków organicznych — substancji, które łatwo uwalniają się do powietrza jako gazy. Ten czujnik pokazuje wskaźnik orientacyjny i nie identyfikuje konkretnych związków.",
+    formaldehyde: "Formaldehyd (HCHO) to lotny związek chemiczny obecny w powietrzu wewnętrznym. Odczyt czujnika jest orientacyjny; poziom odniesienia WHO 100 µg/m³ dotyczy średniej z 30 minut."
+  };
+
+  function homeMetricSortRank(metric) {
+    if (metric === "temperature") return 0;
+    if (homeGaugeScales[metric]) return 1;
+    if (["battery", "battery_ok", "linkquality"].includes(metric)) return 3;
+    return 2;
+  }
+
   function renderHome(payload) {
     const root = $("homeDevices");
     root.replaceChildren();
@@ -951,7 +963,9 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       cardStatus.textContent = stamp ? "Ostatni odczyt: " + dateTime(stamp, {hour:"2-digit", minute:"2-digit", day:"2-digit", month:"2-digit"}) : "Oczekiwanie na pierwszy odczyt";
       card.appendChild(cardStatus);
       const measurements = device.measurements || {};
-      Object.entries(measurements).forEach(([metric, measurement]) => {
+      Object.entries(measurements)
+        .sort(([left], [right]) => homeMetricSortRank(left) - homeMetricSortRank(right))
+        .forEach(([metric, measurement]) => {
         const definition = homeMetricLabels[metric];
         if (!definition || !Number.isFinite(Number(measurement.value))) return;
         const row = document.createElement("div");
@@ -959,6 +973,22 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         const label = document.createElement("span");
         label.className = "home-metric-label";
         label.textContent = definition[0];
+        const tooltipText = homeMetricTooltips[metric];
+        if (tooltipText) {
+          const info = document.createElement("button");
+          const tooltipId = "home-tip-" + String(device.key || "sensor").replace(/[^a-zA-Z0-9_-]/g, "-") + "-" + metric;
+          info.type = "button";
+          info.className = "home-info-trigger";
+          info.textContent = "i";
+          info.setAttribute("aria-label", "Informacje o " + definition[0]);
+          info.setAttribute("aria-describedby", tooltipId);
+          const tooltip = document.createElement("span");
+          tooltip.id = tooltipId;
+          tooltip.className = "home-tooltip";
+          tooltip.setAttribute("role", "tooltip");
+          tooltip.textContent = tooltipText;
+          label.append(info, tooltip);
+        }
         const value = document.createElement("span");
         value.className = "home-metric-value";
         const raw = Number(measurement.value);
