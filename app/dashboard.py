@@ -681,37 +681,14 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         "aria-label":dateTime(item.at,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+
           ": "+number(item.average)+" "+unit+", min "+number(item.min)+", max "+number(item.max)
       });
+      dot.addEventListener("pointerenter",(event)=>{
+        if(event.pointerType==="touch") return;
+        showTooltip(item,x(index),y(item.average));
+      });
+      dot.addEventListener("pointerleave",hideTooltip);
       dot.addEventListener("focus",()=>showTooltip(item,x(index),y(item.average)));
       dot.addEventListener("blur",hideTooltip);
     });
-
-    svg.addEventListener("pointermove",(event)=>{
-      if(event.pointerType==="touch") return;
-      const rect=svg.getBoundingClientRect();
-      const px=(event.clientX-rect.left)*width/rect.width;
-      const py=(event.clientY-rect.top)*height/rect.height;
-      if(px<left||px>width-right||py<top||py>top+plotH){
-        hideTooltip();
-        return;
-      }
-      let nearestIndex=null;
-      let nearestDistance=Infinity;
-      markerIndexes.forEach((index)=>{
-        const dx=(x(index)-px)*rect.width/width;
-        const dy=(y(usable[index].average)-py)*rect.height/height;
-        const candidateDistance=dx*dx+dy*dy;
-        if(candidateDistance<nearestDistance){
-          nearestIndex=index;
-          nearestDistance=candidateDistance;
-        }
-      });
-      if(nearestIndex===null||nearestDistance>14*14){
-        hideTooltip();
-        return;
-      }
-      showTooltip(usable[nearestIndex],x(nearestIndex),y(usable[nearestIndex].average));
-    });
-    svg.addEventListener("pointerleave",hideTooltip);
     container.replaceChildren(svg,tooltip);
   }
 
