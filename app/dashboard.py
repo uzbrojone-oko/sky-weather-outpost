@@ -248,21 +248,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     </article>
   </section>
 
-  <section class="panel">
-    <div class="panel-head">
-      <h2 class="panel-title">Temperatura</h2>
-      <span class="legend"><i></i> średnia <span>·</span> zakres min–max</span>
-    </div>
-    <div class="graph" id="temperatureChart" aria-label="Wykres temperatury"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <h2 class="panel-title">Wilgotność</h2>
-      <span class="legend"><i style="background:var(--blue)"></i> średnia <span>·</span> zakres min–max</span>
-    </div>
-    <div class="graph" id="humidityChart" aria-label="Wykres wilgotności"></div>
-  </section>
+  <div id="weatherCharts"></div>
 
   <section class="panel" id="transitPanel" aria-labelledby="transitTitle" hidden>
     <div class="panel-head">
@@ -1068,6 +1054,53 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     $("homeUpdatedAt").textContent = "Ostatnia aktualizacja: " + dateTime(payload.updated_at, {hour:"2-digit", minute:"2-digit", second:"2-digit"});
   }
 
+  function createChartPanel({title, graphId, ariaLabel, legendColor, className = "panel"}) {
+    const panel = document.createElement("section");
+    panel.className = className;
+
+    const header = document.createElement("div");
+    header.className = "panel-head";
+    const heading = document.createElement("h2");
+    heading.className = "panel-title";
+    heading.textContent = title;
+    header.appendChild(heading);
+
+    if (legendColor) {
+      const legend = document.createElement("span");
+      legend.className = "legend";
+      const swatch = document.createElement("i");
+      swatch.style.background = legendColor;
+      const label = document.createElement("span");
+      label.textContent = "średnia · zakres min–max";
+      legend.append(swatch, label);
+      header.appendChild(legend);
+    }
+
+    const graph = document.createElement("div");
+    graph.className = "graph";
+    if (graphId) graph.id = graphId;
+    if (ariaLabel) graph.setAttribute("aria-label", ariaLabel);
+    panel.append(header, graph);
+    return {panel, graph};
+  }
+
+  function mountWeatherCharts() {
+    const root = $("weatherCharts");
+    const temperature = createChartPanel({
+      title: "Temperatura",
+      graphId: "temperatureChart",
+      ariaLabel: "Wykres temperatury",
+      legendColor: "var(--green)"
+    });
+    const humidity = createChartPanel({
+      title: "Wilgotność",
+      graphId: "humidityChart",
+      ariaLabel: "Wykres wilgotności",
+      legendColor: "var(--blue)"
+    });
+    root.replaceChildren(temperature.panel, humidity.panel);
+  }
+
   function renderHomeHistory(payload) {
     homeHistoryData = payload;
     timezone = (payload.site && payload.site.timezone) || timezone;
@@ -1088,18 +1121,14 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         ["voc", "VOC", "ppb"],
         ["formaldehyde", "Formaldehyd", "µg/m³"]
       ].forEach(([metric, label, unit]) => {
-        const chartCard = document.createElement("div");
-        chartCard.className = "panel home-air-chart";
-        const heading = document.createElement("h4");
-        heading.className = "panel-title";
-        heading.textContent = label;
-        const graph = document.createElement("div");
-        graph.className = "graph";
-        graph.setAttribute("aria-label", "Historia: " + label);
-        chartCard.append(heading, graph);
-        charts.appendChild(chartCard);
+        const chartPanel = createChartPanel({
+          title: label,
+          ariaLabel: "Historia: " + label,
+          className: "panel home-air-chart"
+        });
+        charts.appendChild(chartPanel.panel);
         chart(
-          graph,
+          chartPanel.graph,
           device.points || [],
           metric,
           unit,
@@ -1187,6 +1216,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       else if(homeHistoryData) renderHomeHistory(homeHistoryData);
     },120);
   });
+  mountWeatherCharts();
   load();
   loadTransit();
   loadHome();
