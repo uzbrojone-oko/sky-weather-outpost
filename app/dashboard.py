@@ -1081,6 +1081,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       const charts = document.createElement("div");
       charts.className = "home-air-charts";
       deviceSection.appendChild(charts);
+      root.appendChild(deviceSection);
       const idPrefix = String(device.key || "air").replace(/[^a-zA-Z0-9_-]/g, "-") + "-";
       [
         ["co2", "CO₂", "ppm"],
@@ -1112,7 +1113,6 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
           }
         );
       });
-      root.appendChild(deviceSection);
     });
   }
 
