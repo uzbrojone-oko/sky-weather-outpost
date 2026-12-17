@@ -186,7 +186,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
 .transit-leave-hint{display:inline-block;margin-top:3px;padding:4px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:750}
 .transit-leave-hint--urgent{display:block;padding:2px 0;border-radius:0;background:transparent;color:var(--battery-low);font-weight:700}.transit-leave-hint--luck{background:var(--transit-luck-soft);color:var(--transit-luck)}
  [hidden]{display:none!important}.view-tabs{display:flex;gap:6px;margin:-18px 0 28px}.view-tabs button{border:1px solid var(--control-border);border-radius:10px;padding:9px 14px;background:var(--control-bg);color:var(--control-text);cursor:pointer;font-size:13px;font-weight:700}.view-tabs button[aria-pressed=true]{background:var(--green-soft);border-color:var(--green);color:var(--green)}.view-tabs button[hidden]{display:none}
-.home-heading{margin-bottom:20px}.home-status{margin:-8px 0 16px;color:var(--muted);font-size:12px}.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.home-card{padding:20px 22px;background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;box-shadow:var(--shadow)}.home-card-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.home-card-title-block{display:flex;min-width:0;flex-direction:column;gap:3px}.home-card-subtitle{color:var(--muted);font-size:12px;line-height:1.2;font-style:italic}.home-card h2{margin:0;font-size:17px}.home-card-title--scientific{font-style:italic}.home-comfort{font-size:16px;line-height:1.2;white-space:nowrap;letter-spacing:.02em}.home-comfort-row{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px 0 16px;margin-bottom:8px;border-top:1px solid var(--line)}.home-comfort--good{color:var(--green)}.home-comfort--neutral{color:var(--transit-luck)}.home-comfort--poor{color:var(--battery-low)}.home-card-status{margin:-7px 0 12px;color:var(--muted);font-size:12px}.home-metric{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.home-metric-label{position:relative;display:inline-flex;align-items:center;color:var(--card-label);font-size:13px}.home-info-trigger{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;padding:0;border:1px solid var(--control-border);border-radius:50%;background:var(--control-bg);color:var(--muted);font:inherit;font-size:10px;line-height:1;cursor:help;vertical-align:1px}.home-info-trigger:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.home-tooltip{display:none;position:absolute;left:0;top:calc(100% + 7px);width:min(280px,calc(100vw - 48px));padding:10px 12px;border:1px solid var(--panel-border);border-radius:10px;background:var(--panel);box-shadow:var(--shadow);color:var(--text);font-size:12px;font-weight:450;line-height:1.45;white-space:normal;z-index:20}.home-metric-label:hover .home-tooltip,.home-info-trigger:focus-visible+.home-tooltip{display:block}.home-card:has(.home-metric-label:hover),.home-card:focus-within{z-index:4}.home-metric-value{font-size:18px;font-weight:750;white-space:nowrap}.home-guidance{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.45}.home-gauge{grid-column:1/-1;margin:4px 0 2px}.home-gauge-track{position:relative;display:flex;height:12px;margin:12px 0 8px;overflow:visible;border-radius:999px}.home-gauge-band{height:100%}.home-gauge-band:first-child{border-radius:999px 0 0 999px}.home-gauge-band:nth-last-child(2){border-radius:0 999px 999px 0}.home-gauge-band--good{background:#3da982}.home-gauge-band--caution{background:#e5ad43}.home-gauge-band--high{background:#d76363}.home-gauge-band--critical{background:#c64f58}.home-gauge-band--temperature{background:linear-gradient(90deg,#739fd3 0%,#57b89a 50%,#e0ad4a 75%,#d76363 100%)}.home-gauge-band--neutral{background:linear-gradient(90deg,#748b98,#8eb6bf)}.home-gauge-band--soil{background:linear-gradient(90deg,#a77950,#83aa70)}.home-gauge-marker{position:absolute;left:var(--gauge-marker);top:-9px;width:0;height:0;transform:translateX(-50%);border-right:5px solid transparent;border-left:5px solid transparent;border-top:8px solid var(--text)}.home-gauge-scale{position:relative;height:14px;color:var(--muted);font-size:10px;line-height:1.2}.home-gauge-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}.home-gauge-scale span:first-child{transform:none}.home-gauge-scale span:last-child{transform:translateX(-100%)}.home-guidance--warning{color:var(--battery-low);font-weight:700}.home-guidance--notice{color:var(--transit-luck);font-weight:700}.home-guidance--ok{color:var(--green)}.home-history-section{margin-top:16px}.home-history-toolbar{align-items:flex-start;margin-bottom:16px}.home-history-toolbar p{margin:6px 0 0;color:var(--muted);font-size:12px}.home-air-devices{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:12px;width:100%}.home-air-device{min-width:0;width:100%}.home-air-charts{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%}.home-air-chart{min-width:0;width:100%}.home-air-chart .graph{width:100%;min-width:0}#homeAirHistoryPanel{margin-top:16px}.home-note{margin-top:8px;color:var(--muted);font-size:11px}.home-empty{padding:20px;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;color:var(--muted)}
+.home-heading{margin-bottom:20px}.home-status{margin:-8px 0 16px;color:var(--muted);font-size:12px}.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.home-card{padding:20px 22px;background:var(--panel);border:1px solid var(--panel-border);border-radius:18px;box-shadow:var(--shadow)}.home-card-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.home-card-title-block{display:flex;min-width:0;flex-direction:column;gap:3px}.home-card-subtitle{color:var(--muted);font-size:12px;line-height:1.2;font-style:italic}.home-card h2{margin:0;font-size:17px}.home-card-title--scientific{font-style:italic}.home-comfort{font-size:16px;line-height:1.2;white-space:nowrap;letter-spacing:.02em}.home-comfort-row{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px 0 16px;margin-bottom:8px;border-top:1px solid var(--line)}.home-comfort--good{color:var(--green)}.home-comfort--neutral{color:var(--transit-luck)}.home-comfort--poor{color:var(--battery-low)}.home-card-status{margin:-7px 0 12px;color:var(--muted);font-size:12px}.home-metric{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.home-metric-label{position:relative;display:inline-flex;align-items:center;color:var(--card-label);font-size:13px}.home-info-trigger{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;padding:0;border:1px solid var(--control-border);border-radius:50%;background:var(--control-bg);color:var(--muted);font:inherit;font-size:10px;line-height:1;cursor:help;vertical-align:1px}.home-info-trigger:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.home-tooltip{display:none;position:absolute;left:0;top:calc(100% + 7px);width:min(280px,calc(100vw - 48px));padding:10px 12px;border:1px solid var(--panel-border);border-radius:10px;background:var(--panel);box-shadow:var(--shadow);color:var(--text);font-size:12px;font-weight:450;line-height:1.45;white-space:normal;z-index:20}.home-metric-label:hover .home-tooltip,.home-info-trigger:focus-visible+.home-tooltip{display:block}.home-card:has(.home-metric-label:hover),.home-card:focus-within{z-index:4}.home-metric-value{font-size:18px;font-weight:750;white-space:nowrap}.home-guidance{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.45}.home-gauge{grid-column:1/-1;margin:4px 0 2px}.home-gauge-track{position:relative;display:flex;height:12px;margin:12px 0 8px;overflow:visible;border-radius:999px}.home-gauge-band{height:100%}.home-gauge-band:first-child{border-radius:999px 0 0 999px}.home-gauge-band:nth-last-child(2){border-radius:0 999px 999px 0}.home-gauge-band--good{background:#3da982}.home-gauge-band--caution{background:#e5ad43}.home-gauge-band--high{background:#d76363}.home-gauge-band--critical{background:#c64f58}.home-gauge-band--temperature{background:linear-gradient(90deg,#739fd3 0%,#57b89a 50%,#e0ad4a 75%,#d76363 100%)}.home-gauge-band--neutral{background:linear-gradient(90deg,#748b98,#8eb6bf)}.home-gauge-band--soil{background:linear-gradient(90deg,#a77950,#83aa70)}.home-gauge-marker{position:absolute;left:var(--gauge-marker);top:-9px;width:0;height:0;transform:translateX(-50%);border-right:5px solid transparent;border-left:5px solid transparent;border-top:8px solid var(--text)}.home-gauge-scale{position:relative;height:14px;color:var(--muted);font-size:10px;line-height:1.2}.home-gauge-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}.home-gauge-scale span:first-child{transform:none}.home-gauge-scale span:last-child{transform:translateX(-100%)}.home-guidance--warning{color:var(--battery-low);font-weight:700}.home-guidance--notice{color:var(--transit-luck);font-weight:700}.home-guidance--ok{color:var(--green)}.home-history-section{margin-top:16px}.home-history-toolbar{align-items:flex-start;margin-bottom:16px}.home-history-toolbar p{margin:6px 0 0;color:var(--muted);font-size:12px}.home-air-devices{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:12px;width:100%}.home-air-device{min-width:0;width:100%}.home-air-charts{display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%}.home-air-chart{min-width:0;width:100%}.home-air-chart .graph{width:100%;min-width:0}#homeAirHistoryPanel{margin-top:16px}.home-note{margin-top:8px;color:var(--muted);font-size:11px}.home-empty{padding:20px;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;color:var(--muted)}
 @media(max-width:700px){.shell{padding:22px 15px 34px}.topbar{margin-bottom:29px}.topbar-actions{gap:8px}.theme-toggle{padding:7px 9px}.heading{display:block}.periods{width:max-content;margin-top:20px;max-width:100%}.periods button{padding:9px 11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:17px 15px;min-height:118px}.card-value{font-size:30px}.panel{padding:17px 14px 12px}.graph{height:220px}.footer{display:block;line-height:1.8}}
 @media(max-width:390px){.theme-toggle{padding:7px}.theme-toggle #themeToggleLabel{display:none}.periods{gap:0}.periods button{padding:8px 9px;font-size:12px}.card-foot{font-size:11px}}
 </style>
@@ -248,21 +248,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     </article>
   </section>
 
-  <section class="panel">
-    <div class="panel-head">
-      <h2 class="panel-title">Temperatura</h2>
-      <span class="legend"><i></i> średnia <span>·</span> zakres min–max</span>
-    </div>
-    <div class="graph" id="temperatureChart" aria-label="Wykres temperatury"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <h2 class="panel-title">Wilgotność</h2>
-      <span class="legend"><i style="background:var(--blue)"></i> średnia <span>·</span> zakres min–max</span>
-    </div>
-    <div class="graph" id="humidityChart" aria-label="Wykres wilgotności"></div>
-  </section>
+  <div id="weatherCharts"></div>
 
   <section class="panel" id="transitPanel" aria-labelledby="transitTitle" hidden>
     <div class="panel-head">
@@ -1068,6 +1054,53 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
     $("homeUpdatedAt").textContent = "Ostatnia aktualizacja: " + dateTime(payload.updated_at, {hour:"2-digit", minute:"2-digit", second:"2-digit"});
   }
 
+  function createChartPanel({title, graphId, ariaLabel, legendColor, className = "panel"}) {
+    const panel = document.createElement("section");
+    panel.className = className;
+
+    const header = document.createElement("div");
+    header.className = "panel-head";
+    const heading = document.createElement("h2");
+    heading.className = "panel-title";
+    heading.textContent = title;
+    header.appendChild(heading);
+
+    if (legendColor) {
+      const legend = document.createElement("span");
+      legend.className = "legend";
+      const swatch = document.createElement("i");
+      swatch.style.background = legendColor;
+      const label = document.createElement("span");
+      label.textContent = "średnia · zakres min–max";
+      legend.append(swatch, label);
+      header.appendChild(legend);
+    }
+
+    const graph = document.createElement("div");
+    graph.className = "graph";
+    if (graphId) graph.id = graphId;
+    if (ariaLabel) graph.setAttribute("aria-label", ariaLabel);
+    panel.append(header, graph);
+    return {panel, graph};
+  }
+
+  function mountWeatherCharts() {
+    const root = $("weatherCharts");
+    const temperature = createChartPanel({
+      title: "Temperatura",
+      graphId: "temperatureChart",
+      ariaLabel: "Wykres temperatury",
+      legendColor: "var(--green)"
+    });
+    const humidity = createChartPanel({
+      title: "Wilgotność",
+      graphId: "humidityChart",
+      ariaLabel: "Wykres wilgotności",
+      legendColor: "var(--blue)"
+    });
+    root.replaceChildren(temperature.panel, humidity.panel);
+  }
+
   function renderHomeHistory(payload) {
     homeHistoryData = payload;
     timezone = (payload.site && payload.site.timezone) || timezone;
@@ -1088,18 +1121,14 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
         ["voc", "VOC", "ppb"],
         ["formaldehyde", "Formaldehyd", "µg/m³"]
       ].forEach(([metric, label, unit]) => {
-        const chartCard = document.createElement("div");
-        chartCard.className = "panel home-air-chart";
-        const heading = document.createElement("h4");
-        heading.className = "panel-title";
-        heading.textContent = label;
-        const graph = document.createElement("div");
-        graph.className = "graph";
-        graph.setAttribute("aria-label", "Historia: " + label);
-        chartCard.append(heading, graph);
-        charts.appendChild(chartCard);
+        const chartPanel = createChartPanel({
+          title: label,
+          ariaLabel: "Historia: " + label,
+          className: "panel home-air-chart"
+        });
+        charts.appendChild(chartPanel.panel);
         chart(
-          graph,
+          chartPanel.graph,
           device.points || [],
           metric,
           unit,
@@ -1187,6 +1216,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.045em;margin:0;font-weight:72
       else if(homeHistoryData) renderHomeHistory(homeHistoryData);
     },120);
   });
+  mountWeatherCharts();
   load();
   loadTransit();
   loadHome();
